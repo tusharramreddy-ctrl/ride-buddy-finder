@@ -384,7 +384,7 @@ const answerSchema = z.object({
 export type GroundedAnswer = z.infer<typeof answerSchema>;
 
 export async function answerFromPassages(question: string, history: AssistantTurn[], passages: Passage[]): Promise<GroundedAnswer> {
-  return askForJson({
+  const result = await askForJson({
     system:
       "You are Ride Buddy's assistant, helping motorcycle riders in India understand road rules. " +
       "Answer the rider's question using ONLY the numbered passages. They come from the Ride Buddy knowledge base: " +
@@ -411,10 +411,17 @@ export async function answerFromPassages(question: string, history: AssistantTur
       usedPassages: { type: "array", items: { type: "integer" } },
     }),
     zodSchema: answerSchema,
-    totalMs: 15000,
+    // Free models can be slow or send an empty reply now and then; this
+    // leaves time for the retry.
+    totalMs: 25000,
     attempts: 2,
     effort: "minimal",
-    maxTokens: 900,
+    // Room for models that think before answering (Nemotron used ~450
+    // tokens on that); too little and the visible answer comes back empty.
+    maxTokens: 1600,
     fast: true,
   });
+  // Some models also write "usedPassages: 1" into the answer text.
+  const answer = result.answer.replace(/^\s*used ?passages\s*:.*$/gim, "").trim();
+  return { ...result, answer: answer || result.answer };
 }
