@@ -10,16 +10,19 @@ export function Composer({
   onSend,
   placeholder,
   initialText = "",
+  disabled = false,
 }: {
   onSend: (text: string) => void;
   placeholder: string;
   initialText?: string;
+  // Blocks sending (e.g. while waiting for a reply) but keeps the text editable.
+  disabled?: boolean;
 }) {
   const [text, setText] = useState(initialText.slice(0, MAX_MESSAGE * 2));
   const errorId = useId();
   const trimmed = text.trim();
   const tooLong = trimmed.length > MAX_MESSAGE;
-  const canSend = trimmed.length > 0 && !tooLong;
+  const canSend = trimmed.length > 0 && !tooLong && !disabled;
 
   function submit(e?: FormEvent) {
     e?.preventDefault();

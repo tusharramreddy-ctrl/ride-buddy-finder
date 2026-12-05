@@ -8,6 +8,7 @@ import { signOut, useStore } from "@/lib/store";
 import { BrandMark, Logo } from "../Brand";
 import { ThemeButton, ThemeToggle } from "../ThemeToggle";
 import { Avatar, Button, ErrorMessage, Spinner, Toaster } from "../ui";
+import { AssistantPanel } from "../assistant/AssistantPanel";
 import { ComposerDialog } from "../home/Composer";
 import { SignIn, Welcome } from "./Welcome";
 import { openComposer } from "./composer-state";
@@ -164,6 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <ComposerDialog />
       <Toaster />
       <MessageAlerts />
+      <AssistantPanel />
     </div>
   );
 }
