@@ -43,21 +43,21 @@ function AuthLayout({ children }: { children: ReactNode }) {
           <Wordmark className="!text-on-asphalt [&>span]:!text-accent" />
         </div>
         <div className="relative mt-10 max-w-lg lg:mt-0">
-          <h1 className="font-display text-5xl font-extrabold uppercase italic leading-[0.95] sm:text-6xl">{TAGLINE}</h1>
-          <p className="mt-4 text-lg text-on-asphalt-muted">
+          <h1 className="animate-rise-in font-display text-5xl font-extrabold uppercase italic leading-[0.92] text-balance sm:text-6xl xl:text-7xl">{TAGLINE}</h1>
+          <p className="mt-4 max-w-md text-lg text-on-asphalt-muted">
             A community for motorcycle riders: find compatible riding buddies, share your rides and bikes, chat with
             groups, and track your journeys.
           </p>
           <ul className="mt-8 space-y-3 text-on-asphalt">
-            <li className="flex items-center gap-3"><Users className="h-5 w-5 text-accent" /> Matched by riding style, pace and free time</li>
-            <li className="flex items-center gap-3"><Route className="h-5 w-5 text-accent" /> Track rides and share them when you choose</li>
-            <li className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-accent" /> Groups for every kind of rider</li>
+            <li className="flex items-center gap-3"><Users aria-hidden className="h-5 w-5 shrink-0 text-accent" /> Matched by riding style, pace and free time</li>
+            <li className="flex items-center gap-3"><Route aria-hidden className="h-5 w-5 shrink-0 text-accent" /> Track rides and share them when you choose</li>
+            <li className="flex items-center gap-3"><MessageCircle aria-hidden className="h-5 w-5 shrink-0 text-accent" /> Groups for every kind of rider</li>
           </ul>
         </div>
         <p className="relative mt-10 text-xs text-on-asphalt-muted lg:mt-0">Bengaluru{isCloud(state) ? "" : " · Prototype"}</p>
       </section>
       <section className="relative bg-bg px-5 py-8 sm:px-10 lg:overflow-y-auto lg:py-14">
-        <ThemeButton className="absolute right-3 top-3" />
+        <ThemeButton className="absolute right-3 top-3 z-10" />
         <div className="mx-auto max-w-md">{children}</div>
       </section>
     </div>
@@ -98,15 +98,15 @@ export function SignIn() {
     <AuthLayout>
       <div className="space-y-6">
         <div>
-          <h2 className="font-display text-3xl font-bold uppercase">Sign in to Ride Buddy</h2>
-          <p className="mt-1 text-sm text-muted">New here? Signing in creates your account.</p>
+          <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.95]">Sign in to Ride Buddy</h2>
+          <p className="mt-2 text-sm text-muted">New here? Signing in creates your account.</p>
         </div>
 
         <Button size="lg" variant="secondary" className="w-full" onClick={google} loading={busy === "google"}>
           <GoogleIcon /> Continue with Google
         </Button>
 
-        <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-muted">
+        <div className="flex items-center gap-3 text-xs font-medium text-muted">
           <span className="h-px flex-1 bg-line" /> or use your email <span className="h-px flex-1 bg-line" />
         </div>
 
@@ -114,7 +114,7 @@ export function SignIn() {
           <Notice tone="accent">
             <strong>Check your inbox.</strong> We sent a sign-in link to {sentTo}. Open it on this device to continue. It can take a
             minute, so check spam too.{" "}
-            <button type="button" className="font-semibold underline" onClick={() => setSentTo(null)}>
+            <button type="button" className="font-semibold underline hover:text-accent-ink" onClick={() => setSentTo(null)}>
               Use a different email
             </button>
           </Notice>
@@ -143,11 +143,11 @@ export function SignIn() {
           We use your email only to sign you in. Your profile, posts and messages are stored in Ride Buddy&apos;s database.
           Riders marked <strong>Demo</strong> are fictional examples. Ride Buddy doesn&apos;t verify riders, so always meet
           in public and ride within your limits. By signing in you agree to the{" "}
-          <Link href="/terms" className="font-semibold underline">
+          <Link href="/terms" className="font-semibold text-ink-2 underline hover:text-ink">
             Terms
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" className="font-semibold underline">
+          <Link href="/privacy" className="font-semibold text-ink-2 underline hover:text-ink">
             Privacy policy
           </Link>
           .
@@ -238,14 +238,14 @@ export function Welcome() {
     <AuthLayout>
       <form onSubmit={submit} noValidate className="space-y-6">
         <div>
-          <h2 className="font-display text-3xl font-bold uppercase">Create your rider profile</h2>
-          <p className="mt-1 text-sm text-muted">Takes about a minute. You can change everything later.</p>
+          <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.95]">Create your rider profile</h2>
+          <p className="mt-2 text-sm text-muted">Takes about a minute. You can change everything later.</p>
         </div>
 
         {cloud ? (
           <Notice>
             Signed in{auth?.email ? ` as ${auth.email}` : ""}. Your profile is visible to other signed-in riders.{" "}
-            <button type="button" className="font-semibold underline" onClick={() => void signOut()}>
+            <button type="button" className="font-semibold underline hover:text-ink" onClick={() => void signOut()}>
               Not you?
             </button>
           </Notice>
@@ -257,8 +257,8 @@ export function Welcome() {
         )}
 
         {device && (
-          <label className="flex items-start gap-3 rounded-xl border border-accent bg-accent-soft p-4">
-            <input type="checkbox" checked={importDevice} onChange={(e) => setImportDevice(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--ink)]" />
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-accent bg-accent-soft p-4">
+            <input type="checkbox" checked={importDevice} onChange={(e) => setImportDevice(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]" />
             <span>
               <span className="block text-sm font-semibold">Bring over what&apos;s saved on this device</span>
               <span className="block text-xs text-ink-2">
@@ -307,9 +307,9 @@ export function Welcome() {
         </Field>
 
         <div>
-          <p className="mb-2 text-sm font-semibold">Riding style (optional)</p>
+          <p className="mb-1.5 text-sm font-semibold">Riding style (optional)</p>
           {quiz ? (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent bg-accent-soft p-3">
+            <div className="flex animate-fade-in flex-wrap items-center gap-3 rounded-xl border border-accent bg-accent-soft p-3">
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{CHARACTERS[quiz.style].name}</span>
                 <span className="block text-xs text-ink-2">{CHARACTERS[quiz.style].blurb}</span>
@@ -381,12 +381,12 @@ function RoadArt() {
           key={i}
           d={`M-50 ${120 + i * 70} C 120 ${60 + i * 70}, 260 ${200 + i * 70}, 420 ${110 + i * 70} S 680 ${170 + i * 70}, 700 ${140 + i * 70}`}
           fill="none"
-          stroke="#343a41"
+          style={{ stroke: "var(--asphalt-line)" }}
           strokeWidth="1.2"
         />
       ))}
-      <path d="M520 820 C 460 640, 260 640, 300 470 S 520 260, 420 -20" fill="none" stroke="#22262b" strokeWidth="46" strokeLinecap="round" />
-      <path d="M520 820 C 460 640, 260 640, 300 470 S 520 260, 420 -20" fill="none" stroke="#f5a400" strokeWidth="3" strokeDasharray="18 16" strokeLinecap="round" />
+      <path d="M520 820 C 460 640, 260 640, 300 470 S 520 260, 420 -20" fill="none" style={{ stroke: "var(--asphalt-2)" }} strokeWidth="46" strokeLinecap="round" />
+      <path d="M520 820 C 460 640, 260 640, 300 470 S 520 260, 420 -20" fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="3" strokeDasharray="18 16" strokeLinecap="round" className="road-dash" />
     </svg>
   );
 }

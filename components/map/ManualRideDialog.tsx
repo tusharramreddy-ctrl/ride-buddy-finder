@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { GarageBike } from "@/lib/model";
 import { saveRide } from "@/lib/store";
-import { Button, Dialog, ErrorMessage, Field, inputClass, Notice } from "../ui";
+import { Button, Dialog, DialogActions, ErrorMessage, Field, inputClass, Notice } from "../ui";
 import { bikeLabel } from "./ride-utils";
 
 export type ManualPrefill = { date?: number; durationMin?: number; title?: string };
@@ -115,14 +115,12 @@ function ManualRideForm({
         <textarea id="mr-notes" rows={3} maxLength={500} className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
       {Object.keys(errors).length > 0 && <ErrorMessage>Please fix the highlighted fields.</ErrorMessage>}
-      <div className="flex justify-end gap-2">
-        <Button variant="secondary" size="lg" onClick={onCancel}>
+      <DialogActions>
+        <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" size="lg">
-          Save ride
-        </Button>
-      </div>
+        <Button type="submit">Save ride</Button>
+      </DialogActions>
     </form>
   );
 }

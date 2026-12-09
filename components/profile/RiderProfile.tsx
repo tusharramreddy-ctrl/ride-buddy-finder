@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Ban, Bike, Flag, MapPin, MessageCircle } from "lucide-react";
+import { Ban, Bike, Flag, MapPin, MessageCircle, UserX } from "lucide-react";
 import { ccLabel } from "@/lib/bikes";
 import { CHARACTERS, slotLabel } from "@/lib/constants";
 import { DEMO_POSTS, GROUPS } from "@/lib/demo";
@@ -12,7 +12,7 @@ import { findRider, riderBike } from "@/lib/riders";
 import { blockRider, report, unblockRider, useStore } from "@/lib/store";
 import { PostCard, ReportDialog } from "../home/PostCard";
 import { RealRiderProfile } from "./RealRiderProfile";
-import { Avatar, Button, Card, Chip, DemoBadge, Dialog, EmptyState, Notice, Tabs, toast } from "../ui";
+import { Avatar, BackLink, Button, buttonClass, Card, Chip, DemoBadge, Dialog, DialogActions, EmptyState, Notice, pillClass, SectionTitle, Tabs, toast } from "../ui";
 
 type Tab = "posts" | "rides" | "bikes";
 
@@ -27,7 +27,16 @@ export function RiderProfile({ id }: { id: string }) {
   if (!rider) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10">
-        <EmptyState title="Rider not found" body="This profile doesn't exist." action={<Link href="/" className="font-semibold text-accent-ink underline">Back to Home</Link>} />
+        <EmptyState
+          icon={<UserX className="h-6 w-6" />}
+          title="Rider not found"
+          body="This profile doesn't exist."
+          action={
+            <Link href="/" className={buttonClass("secondary", "md")}>
+              Back to Home
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -40,19 +49,17 @@ export function RiderProfile({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:py-8">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> Home
-      </Link>
+      <BackLink href="/">Home</BackLink>
 
-      <Card className="mt-3 p-5">
+      <Card className="mt-2 p-5 sm:p-6">
         <div className="flex flex-wrap items-start gap-4">
           <Avatar name={rider.name} seed={rider.id} size={84} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-4xl font-extrabold uppercase leading-none">{rider.name}</h1>
+              <h1 className="font-display text-4xl font-extrabold uppercase leading-[0.95] text-balance sm:text-5xl">{rider.name}</h1>
               <DemoBadge label="Demo profile" />
             </div>
-            <p className="text-muted">@{rider.username}</p>
+            <p className="mt-1 text-muted">@{rider.username}</p>
             <p className="mt-2 max-w-xl text-ink-2">{rider.bio}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Chip tone="accent">{rider.level}</Chip>
@@ -68,11 +75,11 @@ export function RiderProfile({ id }: { id: string }) {
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
           {!blocked && (
             <Link
               href={`/chat/dm-${rider.id}`}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+              className={buttonClass("primary", "md")}
             >
               <MessageCircle className="h-4 w-4" /> Message
             </Link>
@@ -101,7 +108,7 @@ export function RiderProfile({ id }: { id: string }) {
 
       {blocked ? (
         <div className="mt-6">
-          <EmptyState title="You've blocked this rider" body="Their posts, comments and messages are hidden from you." />
+          <EmptyState icon={<Ban className="h-6 w-6" />} title="You've blocked this rider" body="Their posts, comments and messages are hidden from you." />
         </div>
       ) : (
         <div className="mt-6">
@@ -134,8 +141,8 @@ export function RiderProfile({ id }: { id: string }) {
               ))}
             {tab === "bikes" && (
               <Card className="p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">{bike.make}</p>
-                <p className="font-display text-2xl font-bold uppercase">{bike.model}</p>
+                <p className="text-xs font-medium text-muted">{bike.make}</p>
+                <p className="font-display text-2xl font-bold uppercase leading-tight">{bike.model}</p>
                 <div className="mt-2 flex gap-1.5">
                   <Chip>{bike.type}</Chip>
                   <Chip>{ccLabel(bike.cc)}</Chip>
@@ -144,11 +151,11 @@ export function RiderProfile({ id }: { id: string }) {
             )}
           </div>
           {groups.length > 0 && (
-            <div className="mt-6">
-              <h2 className="mb-2 font-display text-xl font-bold uppercase tracking-wide">Groups</h2>
+            <div className="mt-8">
+              <SectionTitle>Groups</SectionTitle>
               <div className="flex flex-wrap gap-2">
                 {groups.map((g) => (
-                  <Link key={g.id} href={`/chat/g-${g.id}`} className="rounded-full border border-line-strong px-3.5 py-1.5 text-sm font-medium hover:bg-surface-2">
+                  <Link key={g.id} href={`/chat/g-${g.id}`} className={pillClass(false)}>
                     {g.name}
                   </Link>
                 ))}
@@ -162,7 +169,7 @@ export function RiderProfile({ id }: { id: string }) {
         <p className="text-sm text-ink-2">
           You won&apos;t see their posts, comments or messages, and they won&apos;t appear in your matches. You can unblock them any time.
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <DialogActions>
           <Button variant="ghost" onClick={() => setConfirmBlock(false)}>
             Cancel
           </Button>
@@ -176,7 +183,7 @@ export function RiderProfile({ id }: { id: string }) {
           >
             Block
           </Button>
-        </div>
+        </DialogActions>
       </Dialog>
 
       <ReportDialog

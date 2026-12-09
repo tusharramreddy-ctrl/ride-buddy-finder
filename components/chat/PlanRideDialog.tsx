@@ -8,7 +8,7 @@ import { formatClock, demoPlanRider, planBasics, planMessage, type PlanRider, ty
 import { findRider } from "@/lib/riders";
 import { sendDirectMessage, useStore } from "@/lib/store";
 import { GoogleMapsLink } from "../GoogleMapsLink";
-import { Button, Dialog, ErrorMessage, Notice, postJson, toast } from "../ui";
+import { Button, Dialog, DialogActions, ErrorMessage, Notice, postJson, toast } from "../ui";
 import type { ChatPartner } from "./chat-utils";
 
 // "Plan a ride" in a one-to-one chat: code works out when, how fast and how
@@ -111,7 +111,6 @@ function PlanBody({ partner, onClose }: { partner: ChatPartner; onClose: () => v
   return (
     <div ref={topRef} className="scroll-mt-20 space-y-4">
       <div className="rounded-2xl bg-asphalt p-4 text-on-asphalt">
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent">Your ride</p>
         <p className="font-display text-3xl font-bold uppercase leading-tight">{plan.destination.name}</p>
         <p className="text-sm text-on-asphalt-muted">
           About {plan.destination.km} km each way · {plan.destination.road}
@@ -170,14 +169,14 @@ function PlanBody({ partner, onClose }: { partner: ChatPartner; onClose: () => v
       </p>
 
       <ErrorMessage>{error}</ErrorMessage>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+      <DialogActions>
         <Button variant="ghost" onClick={makePlan} loading={planning}>
           <RefreshCw className="h-4 w-4" /> Plan again
         </Button>
         <Button onClick={send}>
           <Send className="h-4 w-4" /> Send plan to {firstName}
         </Button>
-      </div>
+      </DialogActions>
     </div>
   );
 }

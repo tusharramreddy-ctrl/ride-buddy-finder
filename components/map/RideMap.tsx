@@ -10,7 +10,7 @@ import {
   ScaleControl,
   type GeoJSONSource,
 } from "maplibre-gl";
-import { Crosshair, LocateFixed, LocateOff, MapPinOff, RefreshCw, WifiOff } from "lucide-react";
+import { Crosshair, LoaderCircle, LocateFixed, LocateOff, MapPinOff, RefreshCw, WifiOff } from "lucide-react";
 import type { LngLat } from "@/lib/model";
 import {
   configureMapWorker,
@@ -22,6 +22,8 @@ import {
   ROUTE_COLOR,
   STYLE_LOAD_TIMEOUT_MS,
 } from "./map-config";
+import { buttonClass } from "../ui";
+import { asphaltButtonClass } from "./RidePanel";
 
 export type MapPosition = { lng: number; lat: number };
 
@@ -274,24 +276,24 @@ export function RideMap(props: Props) {
       />
 
       {load.kind === "loading" && webgl && (
-        <p role="status" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm text-on-asphalt-muted">
+        <p
+          role="status"
+          className="pointer-events-none absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 animate-fade-in items-center gap-2 rounded-full bg-asphalt-2 px-4 py-2 text-sm text-on-asphalt-muted shadow-md ring-1 ring-asphalt-line"
+        >
+          <LoaderCircle aria-hidden className="h-4 w-4 animate-spin text-accent" />
           Loading map…
         </p>
       )}
 
       {error && (
-        <div role="alert" className="absolute inset-0 flex items-center justify-center bg-asphalt p-6">
+        <div role="alert" className="absolute inset-0 flex animate-fade-in items-center justify-center bg-asphalt p-6">
           <div className="max-w-sm text-center text-on-asphalt">
             <MapPinOff aria-hidden className="mx-auto mb-3 h-10 w-10 text-accent" />
-            <p className="font-display text-xl font-bold uppercase tracking-wide">Map unavailable</p>
+            <p className="font-display text-xl font-bold uppercase leading-tight tracking-wide">Map unavailable</p>
             <p className="mt-2 text-sm text-on-asphalt-muted">{error}</p>
             <p className="mt-1 text-sm text-on-asphalt-muted">Ride stats keep working without the map.</p>
             {webgl && (
-              <button
-                type="button"
-                onClick={retry}
-                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-on-accent hover:bg-accent-hover"
-              >
+              <button type="button" onClick={retry} className={buttonClass("primary", "md", "mt-4")}>
                 <RefreshCw aria-hidden className="h-4 w-4" /> Try again
               </button>
             )}
@@ -300,13 +302,13 @@ export function RideMap(props: Props) {
       )}
 
       {tileWarning && !error && (
-        <div className="absolute left-1/2 top-3 z-10 flex max-w-[calc(100%-7rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-asphalt-2/95 py-1 pl-3 pr-1 text-xs text-on-asphalt shadow-md">
+        <div className="absolute left-1/2 top-3 z-10 flex max-w-[calc(100%-7rem)] -translate-x-1/2 animate-fade-in items-center gap-2 rounded-full bg-asphalt-2 py-1 pl-3 pr-1 text-xs text-on-asphalt shadow-md ring-1 ring-asphalt-line">
           <WifiOff aria-hidden className="h-4 w-4 shrink-0 text-accent" />
           <span>Some map tiles didn&apos;t load.</span>
           <button
             type="button"
             onClick={() => setTileWarning(false)}
-            className="min-h-9 rounded-full px-2 font-semibold text-accent hover:bg-asphalt-line"
+            className={asphaltButtonClass("ghost", "accent", "h-10 px-3 text-xs")}
           >
             Dismiss
           </button>
@@ -321,7 +323,7 @@ export function RideMap(props: Props) {
               onClick={props.onLocate}
               aria-label="Centre the map on my location"
               title="Centre on my location"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-asphalt-2 text-on-asphalt shadow-md ring-1 ring-asphalt-line hover:bg-asphalt-line"
+              className={asphaltButtonClass("float", "default", "h-11 w-11")}
             >
               <Crosshair aria-hidden className="h-5 w-5" />
             </button>
@@ -333,7 +335,11 @@ export function RideMap(props: Props) {
               aria-pressed={props.follow}
               aria-label="Follow my position"
               title={props.follow ? "Following your position" : "Follow your position"}
-              className={`flex h-11 w-11 items-center justify-center rounded-full shadow-md ring-1 ${props.follow ? "bg-accent text-on-accent ring-accent" : "bg-asphalt-2 text-on-asphalt ring-asphalt-line hover:bg-asphalt-line"}`}
+              className={
+                props.follow
+                  ? "press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent shadow-md ring-1 ring-accent hover:bg-accent-hover"
+                  : asphaltButtonClass("float", "default", "h-11 w-11")
+              }
             >
               {props.follow ? <LocateFixed aria-hidden className="h-5 w-5" /> : <LocateOff aria-hidden className="h-5 w-5" />}
             </button>

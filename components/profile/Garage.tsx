@@ -6,7 +6,7 @@ import { bikeInfo, ccLabel, type BikeRef } from "@/lib/bikes";
 import type { GarageBike } from "@/lib/model";
 import { addBike, removeBike, setPrimaryBike, updateBike, useStore } from "@/lib/store";
 import { BikePicker } from "../BikePicker";
-import { Button, Card, Chip, Dialog, EmptyState, ErrorMessage, Field, IconButton, inputClass, toast } from "../ui";
+import { Button, Card, Chip, Dialog, DialogActions, EmptyState, ErrorMessage, Field, IconButton, inputClass, toast } from "../ui";
 
 export function Garage() {
   const { state } = useStore();
@@ -16,24 +16,24 @@ export function Garage() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">{state.garage.length ? `${state.garage.length} bike${state.garage.length > 1 ? "s" : ""}` : ""}</p>
+        <p className="nums text-sm text-muted">{state.garage.length ? `${state.garage.length} bike${state.garage.length > 1 ? "s" : ""}` : ""}</p>
         <Button size="sm" onClick={() => setEditing("new")}>
           <Plus className="h-4 w-4" /> Add bike
         </Button>
       </div>
 
       {state.garage.length === 0 ? (
-        <EmptyState icon={<Bike className="h-8 w-8" />} title="No bikes yet" body="Add the bikes you ride. Search by make, model or engine size." />
+        <EmptyState icon={<Bike className="h-6 w-6" />} title="No bikes yet" body="Add the bikes you ride. Search by make, model or engine size." />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {state.garage.map((g) => {
             const info = bikeInfo(g.bike);
             return (
               <li key={g.id}>
-                <Card className="flex h-full flex-col p-4">
+                <Card className="flex h-full flex-col p-4 transition-shadow hover:shadow-md">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{info.make}</p>
+                      <p className="text-xs font-medium text-muted">{info.make}</p>
                       <p className="font-display text-2xl font-bold uppercase leading-tight">{info.model}</p>
                       {g.nickname && <p className="text-sm text-ink-2">&ldquo;{g.nickname}&rdquo;</p>}
                     </div>
@@ -43,13 +43,13 @@ export function Garage() {
                       </Chip>
                     )}
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
+                  <div className="mt-3 flex flex-wrap gap-1.5 pb-4">
                     <Chip>{info.type}</Chip>
                     <Chip>{ccLabel(info.cc)}</Chip>
                     {g.year && <Chip>{g.year}</Chip>}
                     {info.custom && <Chip>Entered by you</Chip>}
                   </div>
-                  <div className="mt-auto flex items-center gap-1 pt-3">
+                  <div className="mt-auto flex items-center gap-1 border-t border-line pt-3">
                     {!g.primary && (
                       <Button variant="ghost" size="sm" onClick={() => (setPrimaryBike(g.id), toast(`${info.label} is now your main bike`))}>
                         <Star className="h-4 w-4" /> Make main
@@ -78,7 +78,7 @@ export function Garage() {
         {removing && (
           <>
             <p className="text-sm text-ink-2">Remove {bikeInfo(removing.bike).label} from your garage? Past posts keep their bike tag.</p>
-            <div className="mt-5 flex justify-end gap-2">
+            <DialogActions>
               <Button variant="ghost" onClick={() => setRemoving(null)}>
                 Cancel
               </Button>
@@ -92,7 +92,7 @@ export function Garage() {
               >
                 Remove
               </Button>
-            </div>
+            </DialogActions>
           </>
         )}
       </Dialog>
@@ -135,17 +135,17 @@ function BikeForm({ existing, onDone }: { existing: GarageBike | null; onDone: (
           <input id="g-nick" className={inputClass} value={nickname} maxLength={30} onChange={(e) => setNickname(e.target.value)} placeholder="e.g. The Beast" />
         </Field>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={primary} onChange={(e) => setPrimary(e.target.checked)} className="h-4 w-4 accent-[var(--ink)]" />
+      <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">
+        <input type="checkbox" checked={primary} onChange={(e) => setPrimary(e.target.checked)} className="h-5 w-5 accent-[var(--accent)]" />
         This is my main bike
       </label>
       <ErrorMessage>{error}</ErrorMessage>
-      <div className="flex justify-end gap-2">
+      <DialogActions>
         <Button variant="ghost" onClick={onDone}>
           Cancel
         </Button>
         <Button onClick={save}>{existing ? "Save" : "Add bike"}</Button>
-      </div>
+      </DialogActions>
     </div>
   );
 }

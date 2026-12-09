@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CHARACTERS, type CharacterId } from "@/lib/constants";
 import { QUIZ, scoreQuiz } from "@/lib/quiz";
-import { Button, Dialog, ErrorMessage } from "../ui";
+import { Button, Dialog, ErrorMessage, radioCardClass } from "../ui";
 
 // Optional riding-style quiz. Scored by plain code (lib/quiz.ts). The result
 // becomes the rider's style; callers save it straight to the profile.
@@ -35,9 +35,9 @@ function QuizBody({ onDone, doneLabel }: { onDone: (style: CharacterId, answers:
   if (result) {
     const c = CHARACTERS[result];
     return (
-      <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-wide text-accent-ink">Your riding style</p>
-        <p className="mt-1 font-display text-4xl font-extrabold uppercase">{c.name}</p>
+      <div className="animate-rise-in py-2 text-center">
+        <p className="text-sm font-semibold text-muted">Your riding style</p>
+        <p className="mt-1 font-display text-5xl font-extrabold uppercase italic leading-[0.95] text-balance">{c.name}</p>
         <p className="mx-auto mt-2 max-w-sm text-ink-2">{c.blurb}</p>
         <Button className="mt-5" onClick={() => onDone(result, answers)}>
           {doneLabel}
@@ -56,13 +56,13 @@ function QuizBody({ onDone, doneLabel }: { onDone: (style: CharacterId, answers:
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="nums text-xs font-semibold text-muted">
         Question {i + 1} of {QUIZ.length}
       </p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
-        <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${((i + 1) / QUIZ.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-accent transition-[width] duration-300 ease-[var(--ease-out-quart)]" style={{ width: `${((i + 1) / QUIZ.length) * 100}%` }} />
       </div>
-      <h3 className="mt-4 text-lg font-bold">{q.question}</h3>
+      <h3 className="mt-4 text-lg font-bold text-balance">{q.question}</h3>
       <div role="radiogroup" aria-label={q.question} className="mt-3 grid gap-2">
         {q.options.map((o, k) => (
           <button
@@ -71,7 +71,7 @@ function QuizBody({ onDone, doneLabel }: { onDone: (style: CharacterId, answers:
             role="radio"
             aria-checked={answers[i] === k}
             onClick={() => (setError(""), setAnswers((a) => a.map((v, j) => (j === i ? k : v))))}
-            className={`rounded-xl border p-3 text-left text-sm transition-colors ${answers[i] === k ? "border-ink bg-ink text-on-ink" : "border-line-strong hover:border-ink-2"}`}
+            className={radioCardClass(answers[i] === k, "min-h-12 text-sm")}
           >
             {o.text}
           </button>
@@ -80,7 +80,7 @@ function QuizBody({ onDone, doneLabel }: { onDone: (style: CharacterId, answers:
       <div className="mt-3">
         <ErrorMessage>{error}</ErrorMessage>
       </div>
-      <div className="mt-4 flex justify-between">
+      <div className="mt-5 flex justify-between gap-2">
         <Button variant="ghost" disabled={i === 0} onClick={() => setI(i - 1)}>
           Back
         </Button>

@@ -11,8 +11,8 @@ import { ChatList } from "./ChatList";
 export function ChatFrame({ selectedId, children }: { selectedId: string | null; children: ReactNode }) {
   return (
     <div
-      // 55px = mobile top bar, 4rem = mobile bottom nav (plus the device's safe area).
-      style={{ "--chat-h": "calc(100dvh - 55px - 4rem - env(safe-area-inset-bottom, 0px))" } as CSSProperties}
+      // --topbar-h = mobile top bar, 4rem = mobile bottom nav (plus the device's safe area).
+      style={{ "--chat-h": "calc(100dvh - var(--topbar-h) - 4rem - env(safe-area-inset-bottom, 0px))" } as CSSProperties}
       className="-mb-24 flex h-(--chat-h) min-h-[22rem] lg:-mb-10 lg:h-dvh"
     >
       <div

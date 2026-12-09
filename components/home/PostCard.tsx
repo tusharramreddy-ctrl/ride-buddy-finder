@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, Ellipsis, EyeOff, Flag, Heart, MapPin, MessageSquare, Pencil, Share2, Trash } from "lucide-react";
+import { CalendarDays, EyeOff, Flag, Heart, MapPin, MessageSquare, Pencil, Share2, Trash } from "lucide-react";
 import { bikeInfo } from "@/lib/bikes";
 import { DEMO_COMMENTS } from "@/lib/demo";
 import { formatMinutes } from "@/lib/geo";
@@ -13,7 +13,7 @@ import { addComment, deleteComment, deletePost, hidePost, report, toggleLike, us
 import { GoogleMapsLink } from "../GoogleMapsLink";
 import { RoutePreview } from "../RoutePreview";
 import { openComposer } from "../shell/composer-state";
-import { Avatar, Button, Card, Chip, DemoBadge, Dialog, IconButton, timeAgo, toast } from "../ui";
+import { ActionMenu, Avatar, Button, Card, Chip, DemoBadge, Dialog, DialogActions, FieldError, IconButton, inputClass, Stat, timeAgo, toast } from "../ui";
 
 const KIND_LABEL = Object.fromEntries(POST_KINDS.map((k) => [k.id, k.label]));
 
@@ -27,7 +27,6 @@ export function PostCard({ post }: { post: Post }) {
     .filter((c) => !state.blocked.includes(c.authorId))
     .sort((a, b) => a.createdAt - b.createdAt);
   const [showComments, setShowComments] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reporting, setReporting] = useState(false);
   const bike = post.bike ? bikeInfo(post.bike) : null;
@@ -71,55 +70,39 @@ export function PostCard({ post }: { post: Post }) {
               {bike && ` · ${bike.label}`}
             </p>
           </div>
-          <div className="relative">
-            <IconButton label="Post options" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen}>
-              <Ellipsis className="h-5 w-5" />
-            </IconButton>
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 top-11 z-20 w-48 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-md"
-                onMouseLeave={() => setMenuOpen(false)}
-              >
-                {mine ? (
-                  <>
-                    <MenuItem icon={<Pencil className="h-4 w-4" />} onClick={() => (setMenuOpen(false), openComposer({ editing: post }))}>
-                      Edit post
-                    </MenuItem>
-                    <MenuItem icon={<Trash className="h-4 w-4" />} danger onClick={() => (setMenuOpen(false), setConfirmDelete(true))}>
-                      Delete post
-                    </MenuItem>
-                  </>
-                ) : (
-                  <>
-                    <MenuItem
-                      icon={<EyeOff className="h-4 w-4" />}
-                      onClick={() => {
-                        setMenuOpen(false);
+          <ActionMenu
+            label="Post options"
+            triggerClassName="-mr-2 -mt-1"
+            items={
+              mine
+                ? [
+                    { label: "Edit post", icon: <Pencil aria-hidden className="h-4 w-4" />, onSelect: () => openComposer({ editing: post }) },
+                    { label: "Delete post", icon: <Trash aria-hidden className="h-4 w-4" />, danger: true, onSelect: () => setConfirmDelete(true) },
+                  ]
+                : [
+                    {
+                      label: "Hide post",
+                      icon: <EyeOff aria-hidden className="h-4 w-4" />,
+                      onSelect: () => {
                         hidePost(post.id);
                         toast("Post hidden from your feed");
-                      }}
-                    >
-                      Hide post
-                    </MenuItem>
-                    <MenuItem icon={<Flag className="h-4 w-4" />} onClick={() => (setMenuOpen(false), setReporting(true))}>
-                      Report post
-                    </MenuItem>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+                      },
+                    },
+                    { label: "Report post", icon: <Flag aria-hidden className="h-4 w-4" />, onSelect: () => setReporting(true) },
+                  ]
+            }
+          />
         </header>
 
-        <p className="whitespace-pre-line px-4 pt-3 text-[15px] leading-relaxed sm:px-5">{post.text}</p>
+        <p className="whitespace-pre-line break-words px-4 pt-3 text-md leading-relaxed sm:px-5">{post.text}</p>
 
         {isRide && (
           <div className="mx-4 mt-3 overflow-hidden rounded-xl border border-line sm:mx-5">
             <div className="grid grid-cols-3 divide-x divide-line bg-surface">
-              <Stat label="Distance" value={`${post.ride!.distanceKm.toFixed(1)} km`} />
-              <Stat label="Time" value={formatMinutes(post.ride!.durationMin)} />
+              <Stat className="px-3 py-2.5" label="Distance" value={`${post.ride!.distanceKm.toFixed(1)} km`} />
+              <Stat className="px-3 py-2.5" label="Time" value={formatMinutes(post.ride!.durationMin)} />
               <Stat
+                className="px-3 py-2.5"
                 label="Avg speed"
                 value={post.ride!.durationMin > 0 ? `${((post.ride!.distanceKm / post.ride!.durationMin) * 60).toFixed(0)} km/h` : "—"}
               />
@@ -131,7 +114,7 @@ export function PostCard({ post }: { post: Post }) {
             )}
             {post.ride!.route && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-4 py-1.5">
-                <span className="text-[11px] text-muted">{post.demo ? "Demo route for illustration" : "Start and end hidden for privacy"}</span>
+                <span className="text-xs text-muted">{post.demo ? "Demo route for illustration" : "Start and end hidden for privacy"}</span>
                 <GoogleMapsLink href={gmapsRouteUrl(post.ride!.route)!} label="Open route in Google Maps" />
               </div>
             )}
@@ -139,7 +122,7 @@ export function PostCard({ post }: { post: Post }) {
         )}
 
         {post.plan && (
-          <div className="mx-4 mt-3 flex flex-wrap gap-2 sm:mx-5">
+          <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 sm:mx-5">
             <Chip tone="accent">
               <CalendarDays className="h-3.5 w-3.5" /> {post.plan.when}
             </Chip>
@@ -157,7 +140,7 @@ export function PostCard({ post }: { post: Post }) {
           <img src={post.image} alt="" className="mt-3 max-h-[480px] w-full border-y border-line object-cover" />
         )}
 
-        <footer className="mt-2 flex items-center gap-1 px-2 pb-2 sm:px-3">
+        <footer className="mt-2 flex items-center gap-0.5 px-2 pb-2 sm:px-3">
           <IconButton
             label={liked ? "Unlike" : "Like"}
             active={liked}
@@ -165,11 +148,11 @@ export function PostCard({ post }: { post: Post }) {
             onClick={() => toggleLike(post.id)}
           >
             <Heart className={`h-5 w-5 ${liked ? "fill-accent text-accent-ink" : ""}`} />
-            <span>{likeCount}</span>
+            <span className="nums">{likeCount}</span>
           </IconButton>
           <IconButton label="Comments" aria-expanded={showComments} onClick={() => setShowComments((s) => !s)}>
             <MessageSquare className="h-5 w-5" />
-            <span>{comments.length}</span>
+            <span className="nums">{comments.length}</span>
           </IconButton>
           <IconButton label="Share" onClick={share}>
             <Share2 className="h-5 w-5" />
@@ -181,7 +164,7 @@ export function PostCard({ post }: { post: Post }) {
 
       <Dialog open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete post?">
         <p className="text-sm text-ink-2">This removes the post and its comments{isCloud(state) ? "" : " from this device"}. It can&apos;t be undone.</p>
-        <div className="mt-5 flex justify-end gap-2">
+        <DialogActions>
           <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
             Cancel
           </Button>
@@ -195,7 +178,7 @@ export function PostCard({ post }: { post: Post }) {
           >
             Delete
           </Button>
-        </div>
+        </DialogActions>
       </Dialog>
 
       <ReportDialog
@@ -209,29 +192,6 @@ export function PostCard({ post }: { post: Post }) {
         }}
       />
     </Card>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-3 py-2.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="font-display text-2xl font-bold leading-tight">{value}</p>
-    </div>
-  );
-}
-
-function MenuItem({ icon, children, onClick, danger }: { icon: React.ReactNode; children: React.ReactNode; onClick: () => void; danger?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={onClick}
-      className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm hover:bg-surface-2 ${danger ? "text-danger" : "text-ink"}`}
-    >
-      {icon}
-      {children}
-    </button>
   );
 }
 
@@ -251,7 +211,7 @@ function Comments({ postId, comments }: { postId: string; comments: Comment[] })
   }
 
   return (
-    <div className="border-t border-line bg-surface-2/50 px-4 py-3 sm:px-5">
+    <div className="animate-fade-in border-t border-line bg-surface-2/50 px-4 py-3 sm:px-5">
       {comments.length === 0 && <p className="pb-2 text-sm text-muted">No comments yet. Start the conversation.</p>}
       <ul className="space-y-3">
         {comments.map((c) => {
@@ -261,7 +221,7 @@ function Comments({ postId, comments }: { postId: string; comments: Comment[] })
               <Link href={who.href} aria-label={`${who.name}'s profile`}>
                 <Avatar name={who.name} src={who.avatar} seed={who.id} size={30} />
               </Link>
-              <div className="min-w-0 flex-1 rounded-xl bg-surface px-3 py-2">
+              <div className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2">
                 <p className="text-sm">
                   <Link href={who.href} className="font-semibold hover:underline">
                     {who.name}
@@ -289,13 +249,13 @@ function Comments({ postId, comments }: { postId: string; comments: Comment[] })
           onChange={(e) => setText(e.target.value)}
           maxLength={520}
           placeholder="Add a comment…"
-          className="h-10 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-sm focus:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+          className={`${inputClass} h-10 min-w-0 flex-1 !rounded-full !py-0 !text-sm`}
         />
         <Button type="submit" size="sm" disabled={!text.trim()}>
           Reply
         </Button>
       </form>
-      {error && <p className="mt-1.5 text-sm text-danger">{error}</p>}
+      <FieldError>{error}</FieldError>
     </div>
   );
 }
@@ -309,21 +269,24 @@ export function ReportDialog({ open, onClose, onSubmit }: { open: boolean; onClo
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm text-ink-2">What&apos;s wrong with it?</legend>
         {REPORT_REASONS.map((r) => (
-          <label key={r} className="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 text-sm has-[:checked]:border-ink">
-            <input type="radio" name="report-reason" checked={reason === r} onChange={() => setReason(r)} className="accent-[var(--ink)]" />
+          <label
+            key={r}
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 text-sm transition-colors hover:bg-surface-2 has-[:checked]:border-selected-border has-[:checked]:bg-selected has-[:checked]:font-semibold has-[:checked]:text-on-selected has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/50"
+          >
+            <input type="radio" name="report-reason" checked={reason === r} onChange={() => setReason(r)} className="accent-[var(--accent)]" />
             {r}
           </label>
         ))}
       </fieldset>
       <p className="mt-4 text-xs text-muted">Reports are saved, but no moderation team reviews them yet.</p>
-      <div className="mt-4 flex justify-end gap-2">
+      <DialogActions>
         <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
         <Button variant="dark" onClick={() => onSubmit(reason)}>
           Submit report
         </Button>
-      </div>
+      </DialogActions>
     </Dialog>
   );
 }

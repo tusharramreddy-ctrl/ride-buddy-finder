@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { Flag } from "lucide-react";
 import { ME, type AppState, type Message } from "@/lib/model";
 import { personFor } from "@/lib/people";
-import { Avatar } from "../ui";
+import { Avatar, DemoBadge } from "../ui";
 import { clockTime, dayKey, dayLabel } from "./chat-utils";
 
 // Scrollable message log. Scrolls to the newest message on open and whenever a
@@ -49,7 +49,7 @@ export function MessageList({
                 return (
                   <Fragment key={m.id}>
                     {newDay && (
-                      <div className="my-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                      <div className="my-3 flex items-center gap-3 text-xs font-semibold text-muted">
                         <span className="h-px flex-1 bg-line" />
                         {dayLabel(m.at)}
                         <span className="h-px flex-1 bg-line" />
@@ -94,11 +94,11 @@ function Bubble({
     return (
       <div className={`flex justify-end ${grouped ? "mt-1" : "mt-3"}`}>
         <div className="max-w-[80%] sm:max-w-[70%]">
-          <p className="whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-[15px] leading-snug text-on-ink">
+          <p className="whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-inverse px-3.5 py-2 text-md leading-snug text-on-inverse">
             <span className="sr-only">You: </span>
             {message.text}
           </p>
-          <p className="mt-0.5 text-right text-[11px] text-muted">
+          <p className="nums mt-0.5 text-right text-xs text-muted">
             <time dateTime={new Date(message.at).toISOString()}>{time}</time>
           </p>
         </div>
@@ -122,14 +122,14 @@ function Bubble({
             <Link href={person.href} className="font-semibold text-ink-2 hover:underline">
               {person.name}
             </Link>
-            {(message.demo || person.demo) && <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Demo</span>}
+            {(message.demo || person.demo) && <DemoBadge />}
           </p>
         )}
-        <p className="whitespace-pre-wrap break-words rounded-2xl rounded-bl-md bg-surface-2 px-3.5 py-2 text-[15px] leading-snug text-ink">
+        <p className="whitespace-pre-wrap break-words rounded-2xl rounded-bl-md bg-surface-2 px-3.5 py-2 text-md leading-snug text-ink">
           {!showSender && <span className="sr-only">{person.name}: </span>}
           {message.text}
         </p>
-        <p className="mt-0.5 px-1 text-[11px] text-muted">
+        <p className="nums mt-0.5 px-1 text-xs text-muted">
           <time dateTime={new Date(message.at).toISOString()}>{time}</time>
         </p>
       </div>
@@ -139,9 +139,9 @@ function Bubble({
           onClick={() => onReport(message)}
           aria-label={`Report message from ${person.name}`}
           title="Report message"
-          className="mb-5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted opacity-60 transition hover:bg-surface-2 hover:text-danger hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          className="mb-4 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted opacity-60 transition hover:bg-surface-2 hover:text-danger hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
         >
-          <Flag aria-hidden className="h-3.5 w-3.5" />
+          <Flag aria-hidden className="h-4 w-4" />
         </button>
       )}
     </div>

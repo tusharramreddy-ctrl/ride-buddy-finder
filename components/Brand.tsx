@@ -4,7 +4,7 @@
 export function BrandMark({ size = 36, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden className={className}>
-      <rect width="40" height="40" rx="11" fill="#16181b" />
+      <rect width="40" height="40" rx="11" style={{ fill: "var(--brand-tile)" }} />
       <path d="M8 33 C 14 33, 14 22, 20 20 S 27 9, 33 7" fill="none" stroke="#f3f1ec" strokeWidth="7.5" strokeLinecap="round" />
       <path
         d="M8 33 C 14 33, 14 22, 20 20 S 27 9, 33 7"

@@ -8,7 +8,7 @@ export function GoogleMapsLink({ href, label, dark = false }: { href: string; la
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ${dark ? "text-accent hover:bg-asphalt-line" : "text-accent-ink hover:bg-surface-3"}`}
+      className={`press inline-flex min-h-10 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ${dark ? "text-accent hover:bg-asphalt-line" : "text-accent-ink hover:bg-surface-3"}`}
     >
       <ExternalLink aria-hidden className="h-3.5 w-3.5" />
       {label}

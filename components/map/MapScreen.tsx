@@ -11,7 +11,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { ManualRideDialog, type ManualPrefill } from "./ManualRideDialog";
 import { RideHistory } from "./RideHistory";
 import { RideMap } from "./RideMap";
-import { RidePanel } from "./RidePanel";
+import { asphaltButtonClass, RidePanel } from "./RidePanel";
 import { rideRoute, shareRideToFeed } from "./ride-utils";
 import { useRideTracker } from "./useRideTracker";
 
@@ -85,105 +85,108 @@ export function MapScreen() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] flex-col bg-asphalt text-on-asphalt lg:relative lg:block lg:h-dvh">
-      <h1 className="sr-only">Map and ride tracking</h1>
-      <div className="relative min-h-0 flex-1 lg:absolute lg:inset-0">
-        <RideMap
-          routes={routes}
-          fitKey={fitKey}
-          position={position}
-          follow={active && follow}
-          onFollowChange={setFollow}
-          showFollowToggle={active && !!position}
-          onLocate={canLocate ? locate : null}
-          centerNonce={centerNonce}
-          onViewChange={(center, zoom) => setView({ center, zoom })}
-        />
-
-        {!inRide && !historyOpen && (
-          <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-2 lg:left-auto lg:right-14 lg:items-end">
-            <button
-              type="button"
-              onClick={() => setHistoryOpen(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-asphalt-2/95 px-4 text-sm font-semibold text-on-asphalt shadow-md ring-1 ring-asphalt-line hover:bg-asphalt-line"
-            >
-              <ListOrdered aria-hidden className="h-4 w-4 text-accent" />
-              Your rides
-              <span className="rounded-full bg-asphalt-line px-1.5 text-xs tabular-nums">{state.rides.length}</span>
-            </button>
-            {view && (
-              <a
-                href={gmapsPointUrl(view.center, view.zoom)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-asphalt-2/95 px-4 text-sm font-semibold text-on-asphalt shadow-md ring-1 ring-asphalt-line hover:bg-asphalt-line"
-              >
-                <ExternalLink aria-hidden className="h-4 w-4 text-accent" />
-                Open in Google Maps
-                <span className="sr-only"> (shows this map area in Google Maps, in a new tab)</span>
-              </a>
-            )}
-          </div>
-        )}
-
-        {historyOpen && (
-          <RideHistory
-            rides={state.rides}
-            garage={state.garage}
-            selectedId={selectedId}
-            onSelect={(ride) => {
-              setSavedId(null);
-              setSelectedId(ride.id);
-              setHistoryOpen(false);
-            }}
-            onShare={share}
-            onDelete={(ride) => setConfirm({ kind: "delete", ride })}
-            onAddManual={() => setManual({})}
-            onClose={() => setHistoryOpen(false)}
+    <>
+      <div className="flex h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] flex-col bg-asphalt text-on-asphalt lg:relative lg:block lg:h-dvh">
+        <h1 className="sr-only">Map and ride tracking</h1>
+        <div className="relative min-h-0 flex-1 lg:absolute lg:inset-0">
+          <RideMap
+            routes={routes}
+            fitKey={fitKey}
+            position={position}
+            follow={active && follow}
+            onFollowChange={setFollow}
+            showFollowToggle={active && !!position}
+            onLocate={canLocate ? locate : null}
+            centerNonce={centerNonce}
+            onViewChange={(center, zoom) => setView({ center, zoom })}
           />
-        )}
+  
+          {!inRide && !historyOpen && (
+            <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-2 lg:left-auto lg:right-14 lg:items-end">
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(true)}
+                className={asphaltButtonClass("float", "default", "h-11 px-4 text-sm")}
+              >
+                <ListOrdered aria-hidden className="h-4 w-4 text-accent" />
+                Your rides
+                <span className="nums min-w-5 rounded-full bg-asphalt-line px-1.5 text-center text-xs">{state.rides.length}</span>
+              </button>
+              {view && (
+                <a
+                  href={gmapsPointUrl(view.center, view.zoom)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={asphaltButtonClass("float", "default", "h-11 px-4 text-sm")}
+                >
+                  <ExternalLink aria-hidden className="h-4 w-4 text-accent" />
+                  Open in Google Maps
+                  <span className="sr-only"> (shows this map area in Google Maps, in a new tab)</span>
+                </a>
+              )}
+            </div>
+          )}
+  
+          {historyOpen && (
+            <RideHistory
+              rides={state.rides}
+              garage={state.garage}
+              selectedId={selectedId}
+              onSelect={(ride) => {
+                setSavedId(null);
+                setSelectedId(ride.id);
+                setHistoryOpen(false);
+              }}
+              onShare={share}
+              onDelete={(ride) => setConfirm({ kind: "delete", ride })}
+              onAddManual={() => setManual({})}
+              onClose={() => setHistoryOpen(false)}
+            />
+          )}
+        </div>
+  
+        <section
+          aria-label="Ride controls"
+          className="max-h-[60%] shrink-0 overflow-y-auto rounded-t-2xl border-t border-asphalt-line bg-asphalt shadow-lg lg:absolute lg:left-4 lg:top-4 lg:z-10 lg:max-h-[calc(100%-2rem)] lg:w-[380px] lg:rounded-2xl lg:border lg:shadow-md"
+        >
+          <RidePanel
+            phase={rt.phase}
+            tracker={tracker}
+            now={rt.now}
+            lastFix={rt.lastFix}
+            problem={rt.problem}
+            signalWarning={rt.signalWarning}
+            gapNotice={rt.gapNotice}
+            wakeLockOn={rt.wakeLockOn}
+            interrupted={rt.interrupted}
+            garage={state.garage}
+            savedRide={savedRide}
+            selectedRide={selectedRide && !inRide ? selectedRide : null}
+            onStart={start}
+            onCancel={rt.cancel}
+            onPause={rt.pause}
+            onResume={rt.resume}
+            onRequestEnd={() => setConfirm({ kind: "end" })}
+            onRequestDiscard={() => setConfirm({ kind: "discard" })}
+            onSave={save}
+            onShare={share}
+            onDone={() => setSavedId(null)}
+            onManual={(prefill) => setManual(prefill ?? {})}
+            onClearSelection={() => setSelectedId(null)}
+            onResumeInterrupted={() => {
+              setFollow(true);
+              rt.resumeInterrupted();
+            }}
+            onFinishInterrupted={rt.finishInterrupted}
+            onDiscardInterrupted={() => setConfirm({ kind: "discard" })}
+            onDismissProblem={rt.dismissProblem}
+            onDismissSignalWarning={rt.dismissSignalWarning}
+            onDismissGap={rt.dismissGapNotice}
+          />
+        </section>
       </div>
 
-      <section
-        aria-label="Ride controls"
-        className="max-h-[60%] shrink-0 overflow-y-auto rounded-t-2xl border-t border-asphalt-line bg-asphalt shadow-[0_-8px_24px_rgba(0,0,0,0.35)] lg:absolute lg:left-4 lg:top-4 lg:z-10 lg:max-h-[calc(100%-2rem)] lg:w-[380px] lg:rounded-2xl lg:border lg:shadow-md"
-      >
-        <RidePanel
-          phase={rt.phase}
-          tracker={tracker}
-          now={rt.now}
-          lastFix={rt.lastFix}
-          problem={rt.problem}
-          signalWarning={rt.signalWarning}
-          gapNotice={rt.gapNotice}
-          wakeLockOn={rt.wakeLockOn}
-          interrupted={rt.interrupted}
-          garage={state.garage}
-          savedRide={savedRide}
-          selectedRide={selectedRide && !inRide ? selectedRide : null}
-          onStart={start}
-          onCancel={rt.cancel}
-          onPause={rt.pause}
-          onResume={rt.resume}
-          onRequestEnd={() => setConfirm({ kind: "end" })}
-          onRequestDiscard={() => setConfirm({ kind: "discard" })}
-          onSave={save}
-          onShare={share}
-          onDone={() => setSavedId(null)}
-          onManual={(prefill) => setManual(prefill ?? {})}
-          onClearSelection={() => setSelectedId(null)}
-          onResumeInterrupted={() => {
-            setFollow(true);
-            rt.resumeInterrupted();
-          }}
-          onFinishInterrupted={rt.finishInterrupted}
-          onDiscardInterrupted={() => setConfirm({ kind: "discard" })}
-          onDismissProblem={rt.dismissProblem}
-          onDismissSignalWarning={rt.dismissSignalWarning}
-          onDismissGap={rt.dismissGapNotice}
-        />
-      </section>
-
+      {/* Dialogs sit outside the asphalt wrapper so they keep the normal focus colour on their light surface. */}
       <ManualRideDialog
         open={manual !== null}
         onClose={() => setManual(null)}
@@ -244,6 +247,6 @@ export function MapScreen() {
           </>
         )}
       </ConfirmDialog>
-    </div>
+    </>
   );
 }

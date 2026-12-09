@@ -74,7 +74,7 @@ export function DirectChat({ partnerId, draft }: { partnerId: string; draft: str
           </>
         }
       >
-        <Link href={`/riders/${partner.id}`} className="flex min-w-0 items-center gap-3 rounded-xl py-1 pr-2 hover:bg-surface-2">
+        <Link href={`/riders/${partner.id}`} className="flex min-w-0 items-center gap-3 rounded-xl py-1 pr-2 transition-colors hover:bg-surface-2">
           <Avatar name={partner.name} src={partner.avatar} seed={partner.id} size={40} />
           <span className="min-w-0">
             <span className="flex items-center gap-2">

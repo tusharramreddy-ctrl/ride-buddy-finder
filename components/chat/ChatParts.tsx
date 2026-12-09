@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { ArrowLeft, Ellipsis, MessageCircle, SearchX } from "lucide-react";
-import { Button, Dialog } from "../ui";
+import type { ReactNode } from "react";
+import { ArrowLeft, MessageCircle, SearchX } from "lucide-react";
+import { ActionMenu, Button, buttonClass, Dialog, DialogActions, type MenuAction } from "../ui";
 
 export function ChatHeader({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
@@ -11,7 +11,7 @@ export function ChatHeader({ children, actions }: { children: ReactNode; actions
       <Link
         href="/chat"
         aria-label="Back to all chats"
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink lg:hidden"
+        className="press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink lg:hidden"
       >
         <ArrowLeft aria-hidden className="h-5 w-5" />
       </Link>
@@ -21,86 +21,11 @@ export function ChatHeader({ children, actions }: { children: ReactNode; actions
   );
 }
 
-export type MenuItem = { label: string; icon: ReactNode; onSelect: () => void; danger?: boolean };
+export type MenuItem = MenuAction;
 
 // Small accessible overflow menu (button + list of actions).
 export function ChatMenu({ label, items }: { label: string; items: MenuItem[] }) {
-  const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        button.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    wrap.current?.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus();
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  function onMenuKey(e: ReactKeyboardEvent<HTMLDivElement>) {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
-    const els = [...(wrap.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? [])];
-    const i = els.indexOf(document.activeElement as HTMLButtonElement);
-    const next = e.key === "ArrowDown" ? (i + 1) % els.length : (i - 1 + els.length) % els.length;
-    els[next]?.focus();
-  }
-
-  return (
-    <div ref={wrap} className="relative">
-      <button
-        ref={button}
-        type="button"
-        aria-label={label}
-        title={label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink"
-      >
-        <Ellipsis aria-hidden className="h-5 w-5" />
-      </button>
-      {open && (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label={label}
-          onKeyDown={onMenuKey}
-          className="absolute right-0 top-11 z-30 min-w-48 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-md"
-        >
-          {items.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                item.onSelect();
-              }}
-              className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm font-medium focus:outline-none focus-visible:bg-surface-2 ${item.danger ? "text-danger hover:bg-danger-soft" : "text-ink hover:bg-surface-2"}`}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  return <ActionMenu label={label} items={items} />;
 }
 
 export function ConfirmDialog({
@@ -121,7 +46,7 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onClose={onClose} title={title}>
       <div className="text-sm text-ink-2">{body}</div>
-      <div className="mt-5 flex justify-end gap-2">
+      <DialogActions>
         <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
@@ -134,7 +59,7 @@ export function ConfirmDialog({
         >
           {confirmLabel}
         </Button>
-      </div>
+      </DialogActions>
     </Dialog>
   );
 }
@@ -142,11 +67,11 @@ export function ConfirmDialog({
 export function ChatPlaceholder() {
   return (
     <div className="flex flex-1 items-center justify-center p-8">
-      <div className="max-w-sm text-center">
-        <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-on-ink-accent">
+      <div className="max-w-sm animate-fade-in text-center">
+        <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-inverse text-inverse-accent">
           <MessageCircle className="h-7 w-7" />
         </span>
-        <h2 className="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-ink">Your messages</h2>
+        <h2 className="mt-4 font-display text-3xl font-bold uppercase leading-tight tracking-wide text-ink">Your messages</h2>
         <p className="mt-2 text-sm text-muted">
           Pick a conversation or group on the left, or start a new message. Riders marked Demo are fictional and
           can&apos;t reply.
@@ -167,12 +92,11 @@ export function ChatNotFound() {
           <span aria-hidden className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-2 text-muted">
             <SearchX className="h-7 w-7" />
           </span>
-          <h2 className="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-ink">We can&apos;t find that chat</h2>
+          <h2 className="mt-4 font-display text-3xl font-bold uppercase leading-tight tracking-wide text-ink">
+            We can&apos;t find that chat
+          </h2>
           <p className="mt-2 text-sm text-muted">The link may be mistyped, or the rider or group doesn&apos;t exist.</p>
-          <Link
-            href="/chat"
-            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-on-ink hover:bg-ink-2"
-          >
+          <Link href="/chat" className={buttonClass("dark", "md", "mt-5")}>
             <ArrowLeft aria-hidden className="h-4 w-4" /> Back to chats
           </Link>
         </div>

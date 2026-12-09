@@ -8,7 +8,7 @@ import type { MeProfile } from "@/lib/model";
 import { isCloud } from "@/lib/people";
 import { resetEverything, saveMe, saveQuizResult, useStore } from "@/lib/store";
 import { looksLikeText } from "@/lib/text";
-import { Avatar, Button, ChoicePills, Dialog, ErrorMessage, Field, inputClass, toast } from "../ui";
+import { Avatar, Button, buttonClass, ChoicePills, Dialog, DialogActions, ErrorMessage, Field, inputClass, toast } from "../ui";
 import { QuizDialog } from "./QuizDialog";
 
 export function EditProfileDialog({ open, onClose, me }: { open: boolean; onClose: () => void; me: MeProfile }) {
@@ -96,7 +96,7 @@ function EditForm({ me, onClose }: { me: MeProfile; onClose: () => void }) {
       <div className="flex items-center gap-4">
         <Avatar name={name || "?"} src={avatar} seed="me" size={72} />
         <div className="flex flex-wrap gap-2">
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold hover:bg-surface-2">
+          <label className={buttonClass("secondary", "sm", "cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]")}>
             <Camera className="h-4 w-4" /> {avatar ? "Change photo" : "Add photo"}
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickAvatar(e.target.files?.[0])} />
           </label>
@@ -171,8 +171,8 @@ function EditForm({ me, onClose }: { me: MeProfile; onClose: () => void }) {
             ))}
           </select>
         </Field>
-        <label className={`flex items-center gap-2 pb-2.5 text-sm ${gender ? "" : "opacity-50"}`}>
-          <input type="checkbox" disabled={!gender} checked={showGender && !!gender} onChange={(e) => setShowGender(e.target.checked)} className="h-4 w-4 accent-[var(--ink)]" />
+        <label className={`flex min-h-11 cursor-pointer items-center gap-2.5 text-sm ${gender ? "" : "cursor-not-allowed opacity-50"}`}>
+          <input type="checkbox" disabled={!gender} checked={showGender && !!gender} onChange={(e) => setShowGender(e.target.checked)} className="h-5 w-5 accent-[var(--accent)]" />
           Show on my profile
         </label>
       </div>
@@ -207,14 +207,14 @@ function EditForm({ me, onClose }: { me: MeProfile; onClose: () => void }) {
         <p className="text-sm text-ink-2">
           This removes your profile, bikes, posts, messages, groups and rides{cloud ? " from your account" : " from this device"}. It can&apos;t be undone.
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <DialogActions>
           <Button variant="ghost" onClick={() => setConfirmReset(false)}>
             Keep my data
           </Button>
           <Button variant="dark" onClick={deleteEverything} loading={saving}>
             Delete everything
           </Button>
-        </div>
+        </DialogActions>
       </Dialog>
     </div>
   );

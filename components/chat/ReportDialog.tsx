@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { report } from "@/lib/store";
-import { Button, Dialog, Field, inputClass, toast } from "../ui";
+import { Button, Dialog, DialogActions, Field, FieldError, inputClass, toast } from "../ui";
 
 const REASONS = [
   "Spam or scam",
@@ -60,7 +60,7 @@ export function ReportDialog({
           {REASONS.map((r) => (
             <label
               key={r}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/50 ${reason === r ? "border-ink bg-surface-2 font-semibold text-ink" : "border-line text-ink-2 hover:bg-surface-2"}`}
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 text-sm text-ink-2 transition-colors hover:bg-surface-2 has-[:checked]:border-selected-border has-[:checked]:bg-selected has-[:checked]:font-semibold has-[:checked]:text-on-selected has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/50"
             >
               <input
                 type="radio"
@@ -71,16 +71,16 @@ export function ReportDialog({
                   setReason(r);
                   setError("");
                 }}
-                className="h-4 w-4 accent-[var(--ink)]"
+                className="h-4 w-4 accent-[var(--accent)]"
               />
               {r}
             </label>
           ))}
         </div>
         {error && (
-          <p role="alert" className="mt-2 text-sm text-danger">
-            {error}
-          </p>
+          <div role="alert">
+            <FieldError>{error}</FieldError>
+          </div>
         )}
       </fieldset>
       <div className="mt-4">
@@ -95,14 +95,14 @@ export function ReportDialog({
           />
         </Field>
       </div>
-      <div className="mt-5 flex justify-end gap-2">
+      <DialogActions>
         <Button variant="ghost" onClick={close}>
           Cancel
         </Button>
         <Button variant="dark" onClick={submit}>
           Save report
         </Button>
-      </div>
+      </DialogActions>
     </Dialog>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Button, Dialog } from "../ui";
+import { Button, Dialog, DialogActions } from "../ui";
 
 export function ConfirmDialog({
   open,
@@ -23,14 +23,13 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onClose={onClose} title={title}>
       <div className="text-sm text-ink-2">{children}</div>
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" size="lg" onClick={onClose}>
+      <DialogActions>
+        <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
+        {/* Destructive confirms use the inverted "dark" button, as elsewhere in the app. */}
         <Button
-          size="lg"
           variant={danger ? "dark" : "primary"}
-          className={danger ? "bg-danger! hover:bg-danger/90!" : ""}
           onClick={() => {
             onConfirm();
             onClose();
@@ -38,7 +37,7 @@ export function ConfirmDialog({
         >
           {confirmLabel}
         </Button>
-      </div>
+      </DialogActions>
     </Dialog>
   );
 }

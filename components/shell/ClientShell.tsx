@@ -8,7 +8,7 @@ import { BrandMark } from "../Brand";
 export const ClientShell = dynamic(() => import("./Shell").then((m) => m.Shell), {
   ssr: false,
   loading: () => (
-    <div className="flex min-h-dvh items-center justify-center" aria-label="Loading Ride Buddy">
+    <div role="status" className="flex min-h-dvh items-center justify-center" aria-label="Loading Ride Buddy">
       <BrandMark size={48} className="animate-pulse" />
     </div>
   ),

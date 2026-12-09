@@ -51,7 +51,7 @@ export function BikePicker({
       <p className="text-sm font-semibold text-ink">{label}</p>
 
       {selected && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-ink bg-surface px-3.5 py-2.5">
+        <div className="flex animate-fade-in items-center justify-between gap-3 rounded-xl border border-selected-border bg-surface px-3.5 py-2.5">
           <div className="min-w-0">
             <p className="truncate font-semibold">{selected.label}</p>
             <p className="text-xs text-muted">
@@ -90,7 +90,7 @@ export function BikePicker({
                       onChange({ kind: "catalog", modelId: md.id });
                       setQuery("");
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-surface-2"
+                    className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2"
                   >
                     <span>
                       <span className="font-semibold">{mk.name}</span> {md.name}
@@ -105,7 +105,11 @@ export function BikePicker({
           )}
           <p className="text-xs text-muted">
             Model availability varies by country and year.{" "}
-            <button type="button" className="font-semibold text-accent-ink underline" onClick={() => setCustom(true)}>
+            <button
+              type="button"
+              className="inline-flex min-h-10 items-center font-semibold text-accent-ink underline transition-colors hover:text-ink"
+              onClick={() => setCustom(true)}
+            >
               My bike isn&apos;t listed
             </button>
           </p>
@@ -113,7 +117,7 @@ export function BikePicker({
       )}
 
       {!selected && custom && (
-        <div className="space-y-3 rounded-xl border border-line bg-surface-2/60 p-3.5">
+        <div className="animate-fade-in space-y-3 rounded-xl border border-line bg-surface-2 p-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Make" htmlFor={`${id}-make`}>
               <input id={`${id}-make`} className={inputClass} value={make} maxLength={40} onChange={(e) => setMake(e.target.value)} placeholder="e.g. Honda" />

@@ -109,9 +109,9 @@ function ComposerForm({ preset }: { preset: ComposerPreset }) {
             rows={4}
             maxLength={MAX_TEXT + 50}
             placeholder={POST_KINDS.find((k) => k.id === kind)?.hint + "…"}
-            className="w-full resize-y rounded-xl border border-line-strong bg-surface p-3.5 text-base leading-relaxed focus:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
+            className={`${inputClass} resize-y p-3.5 leading-relaxed`}
           />
-          <p className={`mt-1 text-right text-xs ${text.length > MAX_TEXT ? "text-danger" : "text-muted"}`}>
+          <p className={`nums mt-1 text-right text-xs ${text.length > MAX_TEXT ? "font-semibold text-danger" : "text-muted"}`}>
             {text.length}/{MAX_TEXT}
           </p>
         </div>
@@ -127,10 +127,10 @@ function ComposerForm({ preset }: { preset: ComposerPreset }) {
             <RoutePreview route={trackedRide.route} className="h-40 w-full" />
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-sm">
               <span>
-                <strong>{trackedRide.distanceKm.toFixed(1)} km</strong> distance
+                <strong className="nums">{trackedRide.distanceKm.toFixed(1)} km</strong> distance
               </span>
               <span>
-                <strong>{formatMinutes(trackedRide.durationMin)}</strong> riding
+                <strong className="nums">{formatMinutes(trackedRide.durationMin)}</strong> riding
               </span>
               <span className="flex items-center gap-1 text-xs text-muted">
                 <Lock className="h-3.5 w-3.5" /> Start and end of the route are hidden for privacy
@@ -193,13 +193,13 @@ function ComposerForm({ preset }: { preset: ComposerPreset }) {
                 type="button"
                 onClick={() => setImage(null)}
                 aria-label="Remove photo"
-                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white"
+                className="press absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-inverse/80 text-on-inverse backdrop-blur-sm hover:bg-inverse"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           ) : (
-            <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-sm font-semibold text-ink-2 hover:bg-surface-2">
+            <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-field/60 text-sm font-semibold text-ink-2 transition-colors hover:border-field hover:bg-surface-2 hover:text-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]">
               <ImagePlus className="h-4 w-4" /> Add a photo
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickImage(e.target.files?.[0])} />
             </label>

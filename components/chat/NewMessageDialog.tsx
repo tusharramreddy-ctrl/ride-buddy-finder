@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { Search, SearchX } from "lucide-react";
 import { bikeInfo } from "@/lib/bikes";
 import { isCloud } from "@/lib/people";
 import { RIDERS, riderBike } from "@/lib/riders";
 import { loadDirectory, useStore } from "@/lib/store";
-import { Avatar, DemoBadge, Dialog, inputClass } from "../ui";
+import { Avatar, DemoBadge, Dialog, EmptyState, inputClass } from "../ui";
 import { dmHref, matches } from "./chat-utils";
 
 type Row = { id: string; name: string; avatar: string | null; subtitle: string; demo: boolean; search: string[] };
@@ -66,13 +66,13 @@ export function NewMessageDialog({ open, onClose }: { open: boolean; onClose: ()
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name, area or bike"
           aria-label="Search riders"
-          className={`${inputClass} pl-9`}
+          className={`${inputClass} pl-9!`}
         />
       </div>
       {rows.length === 0 ? (
-        <p role="status" className="py-6 text-center text-sm text-muted">
-          No riders match that search.
-        </p>
+        <div role="status" className="mt-3">
+          <EmptyState icon={<SearchX className="h-6 w-6" />} title="No riders match that search." />
+        </div>
       ) : (
         <ul className="mt-3 max-h-[50vh] divide-y divide-line overflow-y-auto rounded-xl border border-line">
           {rows.map((r) => (
@@ -83,7 +83,7 @@ export function NewMessageDialog({ open, onClose }: { open: boolean; onClose: ()
                   close();
                   router.push(dmHref(r.id));
                 }}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-surface-2 focus-visible:bg-surface-2"
+                className="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface-2 focus-visible:bg-surface-2"
               >
                 <Avatar name={r.name} src={r.avatar} seed={r.id} size={38} />
                 <span className="min-w-0 flex-1">

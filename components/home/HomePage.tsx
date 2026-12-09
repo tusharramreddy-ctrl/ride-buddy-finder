@@ -10,7 +10,7 @@ import { personFor } from "@/lib/people";
 import { RIDERS, riderBike } from "@/lib/riders";
 import { loadDirectory, useStore } from "@/lib/store";
 import { openComposer } from "../shell/composer-state";
-import { Avatar, Button, Card, DemoBadge, EmptyState, SectionTitle } from "../ui";
+import { Avatar, Button, buttonClass, Card, DemoBadge, EmptyState, PageHeader, SectionTitle } from "../ui";
 import { PostCard } from "./PostCard";
 
 function greeting() {
@@ -29,27 +29,27 @@ export function HomePage() {
   return (
     <div className="mx-auto flex max-w-6xl gap-8 px-4 py-6 sm:px-6 lg:py-8">
       <div className="min-w-0 flex-1 space-y-5 lg:max-w-2xl">
-        <header>
-          <p className="text-sm font-semibold uppercase tracking-wide text-accent-ink">Home</p>
-          <h1 className="font-display text-4xl font-extrabold uppercase leading-none sm:text-5xl">
-            {greeting()}, {me.displayName}
-          </h1>
-          <p className="mt-2 text-ink-2">See what riders are up to, share your own rides, and find people to ride with.</p>
-        </header>
+        <PageHeader
+          title={
+            <>
+              {greeting()}, {me.displayName}
+            </>
+          }
+          lede="See what riders are up to, share your own rides, and find people to ride with."
+        />
 
         {/* Find riding buddies: the heart of Ride Buddy */}
-        <section className="flex flex-col gap-3 rounded-2xl bg-asphalt px-4 py-3 text-on-asphalt sm:flex-row sm:items-center">
-          <Sparkles aria-hidden className="hidden h-5 w-5 shrink-0 text-accent sm:block" />
+        <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-asphalt px-4 py-3.5 text-on-asphalt shadow-sm sm:flex-row sm:items-center sm:pl-3">
+          <span aria-hidden className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-asphalt-2 sm:flex">
+            <Sparkles className="h-5 w-5 text-accent" />
+          </span>
           <div className="min-w-0 flex-1">
             <h2 className="flex items-center gap-2 font-semibold">
               <Sparkles aria-hidden className="h-4 w-4 text-accent sm:hidden" /> Find riding buddies
             </h2>
             <p className="text-sm text-on-asphalt-muted">3 matched riders, drafted from your profile</p>
           </div>
-          <Link
-            href="/find"
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
-          >
+          <Link href="/find" className={buttonClass("primary", "sm")}>
             Find riders <ArrowRight aria-hidden className="h-4 w-4" />
           </Link>
         </section>
@@ -61,12 +61,12 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => openComposer()}
-              className="h-11 flex-1 rounded-full border border-line-strong bg-surface-2/60 px-4 text-left text-sm text-muted hover:bg-surface-2"
+              className="h-11 min-w-0 flex-1 truncate rounded-full border border-field/40 bg-surface-2/60 px-4 text-left text-sm text-muted transition-colors hover:border-field/70 hover:bg-surface-2"
             >
               Share a ride, your bike or a question…
             </button>
           </div>
-          <div className="mt-3 flex flex-wrap gap-1.5 pl-[54px]">
+          <div className="mt-2 flex flex-wrap gap-1 sm:pl-[50px]">
             <QuickAction icon={<Route className="h-4 w-4" />} label="Ride" onClick={() => openComposer({ kind: "ride" })} />
             <QuickAction icon={<Bike className="h-4 w-4" />} label="My bike" onClick={() => openComposer({ kind: "bike" })} />
             <QuickAction icon={<CircleHelp className="h-4 w-4" />} label="Question" onClick={() => openComposer({ kind: "question" })} />
@@ -74,9 +74,8 @@ export function HomePage() {
           </div>
         </Card>
 
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide">Latest from riders</h2>
-          <span className="text-xs text-muted">Newest first</span>
+        <div className="!mt-8">
+          <SectionTitle action={<span className="text-xs text-muted">Newest first</span>}>Latest from riders</SectionTitle>
         </div>
 
         {feed.length === 0 ? (
@@ -105,7 +104,7 @@ function QuickAction({ icon, label, onClick }: { icon: React.ReactNode; label: s
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"
+      className="press inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"
     >
       {icon}
       {label}
@@ -147,10 +146,10 @@ function SideColumn() {
       {realRiders.length > 0 && (
         <Card className="p-4">
           <SectionTitle>New riders</SectionTitle>
-          <ul className="space-y-3">
+          <ul className="space-y-1">
             {realRiders.map((p) => (
               <li key={p.id}>
-                <Link href={`/riders/${p.id}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-surface-2">
+                <Link href={`/riders/${p.id}`} className="-mx-1 flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-surface-2">
                   <Avatar name={p.displayName} src={p.avatar} seed={p.id} size={40} />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold">{p.displayName}</span>
@@ -167,10 +166,10 @@ function SideColumn() {
 
       <Card className="p-4">
         <SectionTitle action={<DemoBadge />}>Riders to know</SectionTitle>
-        <ul className="space-y-3">
+        <ul className="space-y-1">
           {suggested.map((r) => (
             <li key={r.id}>
-              <Link href={`/riders/${r.id}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-surface-2">
+              <Link href={`/riders/${r.id}`} className="-mx-1 flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-surface-2">
                 <Avatar name={r.name} seed={r.id} size={40} />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{r.name}</span>
@@ -182,7 +181,7 @@ function SideColumn() {
             </li>
           ))}
         </ul>
-        <Link href="/find" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent-ink hover:underline">
+        <Link href="/find" className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-accent-ink hover:underline">
           Find better matches <ArrowRight className="h-4 w-4" />
         </Link>
       </Card>
@@ -192,12 +191,12 @@ function SideColumn() {
         {groups.length === 0 ? (
           <p className="text-sm text-muted">You&apos;ve joined every group. Nice!</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-1">
             {groups.map((g) => (
               <li key={g.id}>
-                <Link href={`/chat/g-${g.id}`} className="flex items-start gap-3 rounded-xl p-1 hover:bg-surface-2">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2">
-                    <Users className="h-5 w-5 text-ink-2" />
+                <Link href={`/chat/g-${g.id}`} className="-mx-1 flex items-start gap-3 rounded-xl p-1.5 transition-colors hover:bg-surface-2">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-ink-2">
+                    <Users aria-hidden className="h-5 w-5" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold">{g.name}</span>
@@ -215,11 +214,11 @@ function SideColumn() {
       {plans.length > 0 && (
         <Card className="p-4">
           <SectionTitle>Upcoming community rides</SectionTitle>
-          <ul className="space-y-3">
+          <ul className="space-y-2">
             {plans.map((p) => {
               const who = personFor(p.authorId, state);
               return (
-                <li key={p.id} className="rounded-xl bg-surface-2/70 p-3">
+                <li key={p.id} className="rounded-xl border border-line p-3">
                   <p className="flex items-center gap-1.5 text-sm font-semibold">
                     <CalendarDays className="h-4 w-4 text-accent-ink" /> {p.plan!.when}
                     {p.plan!.area && <span className="font-normal text-muted">· {p.plan!.area}</span>}

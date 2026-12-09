@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Ban, Bike, Flag, MapPin, MessageCircle } from "lucide-react";
+import { Ban, Bike, Flag, MapPin, MessageCircle, UserX } from "lucide-react";
 import { bikeInfo, ccLabel } from "@/lib/bikes";
 import { CHARACTERS, GENDERS, slotLabel } from "@/lib/constants";
 import type { GarageBike } from "@/lib/model";
 import { blockRider, fetchRiderBikes, loadProfile, report, unblockRider, useStore } from "@/lib/store";
 import { PostCard, ReportDialog } from "../home/PostCard";
-import { Avatar, Button, Card, Chip, Dialog, EmptyState, Notice, Spinner, Tabs, toast } from "../ui";
+import { Avatar, BackLink, Button, buttonClass, Card, Chip, Dialog, DialogActions, EmptyState, Notice, Spinner, Tabs, toast } from "../ui";
 
 // A real rider with an account (cloud mode). Their rides stay private to them;
 // only rides they chose to share appear, as posts.
@@ -39,7 +39,7 @@ export function RealRiderProfile({ id }: { id: string }) {
   if (!profile) {
     return (
       <div className="mx-auto flex max-w-2xl justify-center px-4 py-16">
-        {cloud ? <Spinner label="Loading rider" /> : <EmptyState title="Rider not found" body="This profile doesn't exist." />}
+        {cloud ? <Spinner label="Loading rider" /> : <EmptyState icon={<UserX className="h-6 w-6" />} title="Rider not found" body="This profile doesn't exist." />}
       </div>
     );
   }
@@ -50,16 +50,14 @@ export function RealRiderProfile({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:py-8">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> Home
-      </Link>
+      <BackLink href="/">Home</BackLink>
 
-      <Card className="mt-3 p-5">
+      <Card className="mt-2 p-5 sm:p-6">
         <div className="flex flex-wrap items-start gap-4">
           <Avatar name={profile.displayName} src={profile.avatar} seed={id} size={84} />
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-4xl font-extrabold uppercase leading-none">{profile.displayName}</h1>
-            <p className="text-muted">@{profile.username}</p>
+            <h1 className="font-display text-4xl font-extrabold uppercase leading-[0.95] text-balance sm:text-5xl">{profile.displayName}</h1>
+            <p className="mt-1 text-muted">@{profile.username}</p>
             {profile.bio && <p className="mt-2 max-w-xl text-ink-2">{profile.bio}</p>}
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Chip tone="accent">{profile.level}</Chip>
@@ -81,11 +79,11 @@ export function RealRiderProfile({ id }: { id: string }) {
             )}
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
           {!blocked && (
             <Link
               href={`/chat/dm-${id}`}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+              className={buttonClass("primary", "md")}
             >
               <MessageCircle className="h-4 w-4" /> Message
             </Link>
@@ -117,7 +115,7 @@ export function RealRiderProfile({ id }: { id: string }) {
 
       {blocked ? (
         <div className="mt-6">
-          <EmptyState title="You've blocked this rider" body="Their posts, comments and messages are hidden from you, and they can't message you." />
+          <EmptyState icon={<Ban className="h-6 w-6" />} title="You've blocked this rider" body="Their posts, comments and messages are hidden from you, and they can't message you." />
         </div>
       ) : (
         <div className="mt-6">
@@ -141,15 +139,15 @@ export function RealRiderProfile({ id }: { id: string }) {
               (bikes === null ? (
                 <Spinner label="Loading bikes" />
               ) : bikes.length === 0 ? (
-                <EmptyState title="No bikes added yet" />
+                <EmptyState icon={<Bike className="h-6 w-6" />} title="No bikes added yet" />
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {bikes.map((b) => {
                     const info = bikeInfo(b.bike);
                     return (
                       <Card key={b.id} className="p-4">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{info.make}</p>
-                        <p className="font-display text-2xl font-bold uppercase">{info.model}</p>
+                        <p className="text-xs font-medium text-muted">{info.make}</p>
+                        <p className="font-display text-2xl font-bold uppercase leading-tight">{info.model}</p>
                         {b.nickname && <p className="text-sm text-ink-2">&ldquo;{b.nickname}&rdquo;</p>}
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           <Chip>{info.type}</Chip>
@@ -171,7 +169,7 @@ export function RealRiderProfile({ id }: { id: string }) {
           You won&apos;t see their posts, comments or messages, and they won&apos;t be able to message you. You can unblock them any
           time.
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <DialogActions>
           <Button variant="ghost" onClick={() => setConfirmBlock(false)}>
             Cancel
           </Button>
@@ -185,7 +183,7 @@ export function RealRiderProfile({ id }: { id: string }) {
           >
             Block
           </Button>
-        </div>
+        </DialogActions>
       </Dialog>
 
       <ReportDialog

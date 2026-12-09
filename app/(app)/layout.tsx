@@ -8,7 +8,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center" aria-label="Loading Ride Buddy">
+        <div role="status" className="flex min-h-dvh items-center justify-center" aria-label="Loading Ride Buddy">
           <BrandMark size={48} className="animate-pulse" />
         </div>
       }

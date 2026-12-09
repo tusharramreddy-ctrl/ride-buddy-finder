@@ -9,7 +9,7 @@ import { THEME_KEY } from "./theme-script";
 // the first paint; this file handles switching afterwards.
 
 export type ThemePref = "light" | "dark" | "system";
-const THEME_COLOURS = { light: "#f6f3ee", dark: "#121314" };
+const THEME_COLOURS = { light: "#edf0f2", dark: "#0f1113" };
 
 function systemDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Copy, MessageCircle, PencilLine, RefreshCw, Sparkles, UserRound } from "lucide-react";
+import { ArrowLeft, Check, Copy, MessageCircle, PencilLine, RefreshCw, SearchX, Sparkles, UserRound } from "lucide-react";
 import { AREAS, CHARACTER_IDS, CHARACTERS, GENDERS, LEVELS, SLOTS, slotLabel, type Area, type CharacterId, type Level, type SlotId } from "@/lib/constants";
 import { bikeInfo, type BikeRef } from "@/lib/bikes";
 import { parseMatchPrefs, type MatchPrefs } from "@/lib/prefs";
@@ -10,7 +10,25 @@ import { findRider, riderBike } from "@/lib/riders";
 import { saveQuizResult, useStore } from "@/lib/store";
 import { BikePicker } from "../BikePicker";
 import { QuizDialog } from "../profile/QuizDialog";
-import { Avatar, Button, Card, ChoicePills, DemoBadge, ErrorMessage, Field, inputClass, Notice, postJson, toast } from "../ui";
+import {
+  Avatar,
+  BackLink,
+  Button,
+  buttonClass,
+  Card,
+  ChoicePills,
+  DemoBadge,
+  EmptyState,
+  ErrorMessage,
+  Field,
+  FieldError,
+  inputClass,
+  Notice,
+  PageHeader,
+  postJson,
+  radioCardClass,
+  toast,
+} from "../ui";
 
 type Step = "describe" | "review" | "results";
 type Suggestion = {
@@ -165,32 +183,33 @@ export function FindPage() {
 
   const tag = (key: string) =>
     fromText.has(key) ? (
-      <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-ink">From your description</span>
+      <span className="ml-2 inline-flex h-5 items-center rounded-full bg-accent-soft px-2 text-xs font-semibold text-accent-ink">From your description</span>
     ) : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:py-8">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> Home
-      </Link>
-      <header className="mt-3">
-        <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-accent-ink">
-          <Sparkles className="h-4 w-4" /> Rider matching
-        </p>
-        <h1 className="font-display text-4xl font-extrabold uppercase leading-none sm:text-5xl">Find riding buddies</h1>
-        <ol className="mt-4 flex gap-2 text-xs font-semibold text-muted" aria-label="Steps">
-          {(["describe", "review", "results"] as Step[]).map((s, i) => (
+      <PageHeader back={<BackLink href="/">Home</BackLink>} title="Find riding buddies" />
+      <ol className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-muted" aria-label="Steps">
+        {(["describe", "review", "results"] as Step[]).map((s, i, all) => {
+          const current = all.indexOf(step);
+          const done = i < current;
+          return (
             <li key={s} aria-current={step === s ? "step" : undefined} className={`flex items-center gap-1.5 ${step === s ? "text-ink" : ""}`}>
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full ${step === s ? "bg-accent text-on-accent" : "bg-surface-2"}`}>{i + 1}</span>
+              {i > 0 && <span aria-hidden className={`h-px w-5 sm:w-8 ${done || step === s ? "bg-accent" : "bg-line-strong"}`} />}
+              <span
+                className={`nums flex h-6 w-6 items-center justify-center rounded-full transition-colors ${step === s ? "bg-accent text-on-accent" : done ? "bg-accent-soft text-accent-ink" : "bg-surface-3 text-ink-2"}`}
+              >
+                {done ? <Check aria-hidden className="h-3.5 w-3.5" /> : i + 1}
+              </span>
               {s === "describe" ? "Describe" : s === "review" ? "Review" : "Riders"}
             </li>
-          ))}
-        </ol>
-      </header>
+          );
+        })}
+      </ol>
 
       <div className="mt-6 space-y-5">
         {step === "describe" && (
-          <Card className="space-y-4 p-5">
+          <Card className="animate-fade-in space-y-4 p-5">
             <Field label="How you ride" htmlFor="describe">
               <textarea
                 id="describe"
@@ -204,7 +223,7 @@ export function FindPage() {
               />
             </Field>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="flex-1 text-xs text-muted">
+              <p className="min-w-56 flex-1 text-xs text-muted">
                 {drafting
                   ? "Writing a description from your profile…"
                   : drafted === "ai"
@@ -236,10 +255,10 @@ export function FindPage() {
         )}
 
         {step === "review" && (
-          <Card className="space-y-6 p-5">
+          <Card className="animate-fade-in space-y-6 p-5">
             <div>
-              <h2 className="font-display text-2xl font-bold uppercase">Check your preferences</h2>
-              <p className="text-sm text-muted">
+              <h2 className="font-display text-2xl font-bold uppercase leading-tight tracking-wide">Check your preferences</h2>
+              <p className="mt-1 text-sm text-muted">
                 {fromText.size
                   ? "We filled in what we could from your description; the rest comes from your profile. Correct anything that's off."
                   : "Pre-filled from your profile. Change anything you like."}
@@ -247,7 +266,7 @@ export function FindPage() {
             </div>
 
             <Field label="Experience" error={fieldErrors.level}>
-              <div className="flex items-center">
+              <div className="flex flex-wrap items-center gap-y-2">
                 <ChoicePills label="Experience" options={LEVELS.map((l) => ({ id: l, label: l }))} value={level} onChange={setLevel} />
                 {tag("level")}
               </div>
@@ -258,7 +277,7 @@ export function FindPage() {
                 <p className="text-sm font-semibold">
                   Riding style {tag("style")}
                   {styleFromQuiz && (
-                    <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-ink">From your quiz</span>
+                    <span className="ml-2 inline-flex h-5 items-center rounded-full bg-accent-soft px-2 text-xs font-semibold text-accent-ink">From your quiz</span>
                   )}
                 </p>
                 <Button variant="ghost" size="sm" onClick={() => setQuizOpen(true)}>
@@ -273,14 +292,14 @@ export function FindPage() {
                     role="radio"
                     aria-checked={style === id}
                     onClick={() => (setStyle(id), setStyleFromQuiz(false))}
-                    className={`rounded-xl border p-3 text-left transition-colors ${style === id ? "border-ink bg-ink text-on-ink" : "border-line-strong hover:border-ink-2"}`}
+                    className={radioCardClass(style === id)}
                   >
                     <span className="block font-semibold">{CHARACTERS[id].name}</span>
-                    <span className={`block text-xs ${style === id ? "text-on-ink/75" : "text-muted"}`}>{CHARACTERS[id].blurb}</span>
+                    <span className={`mt-0.5 block text-xs ${style === id ? "opacity-80" : "text-muted"}`}>{CHARACTERS[id].blurb}</span>
                   </button>
                 ))}
               </div>
-              {fieldErrors.style && <p className="mt-1.5 text-sm text-danger">{fieldErrors.style}</p>}
+              <FieldError>{fieldErrors.style}</FieldError>
             </div>
 
             <Field label="When you're free" error={fieldErrors.availability}>
@@ -314,9 +333,9 @@ export function FindPage() {
               )}
             </div>
 
-            <div className="rounded-xl border border-line p-4">
-              <label className="flex items-start gap-3">
-                <input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--ink)]" />
+            <div className="rounded-xl border border-line p-4 transition-colors has-[:checked]:border-selected-border">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" checked={womenOnly} onChange={(e) => setWomenOnly(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]" />
                 <span>
                   <span className="block text-sm font-semibold">Women riders only {tag("womenOnly")}</span>
                   <span className="block text-xs text-muted">
@@ -417,10 +436,10 @@ function Results({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold uppercase">{results.length ? "Riders you might enjoy riding with" : "No matches yet"}</h2>
+          <h2 className="font-display text-2xl font-bold uppercase leading-tight tracking-wide">{results.length ? "Riders you might enjoy riding with" : "No matches yet"}</h2>
           {note && <p className="mt-1 text-sm text-muted">{note}</p>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={onBack}>
             <PencilLine className="h-4 w-4" /> Edit preferences
           </Button>
@@ -432,6 +451,19 @@ function Results({
 
       <Notice>These are fictional demo riders. Ride Buddy doesn&apos;t verify riders, so always meet in public and ride within your limits.</Notice>
 
+      {results.length === 0 && (
+        <EmptyState
+          icon={<SearchX className="h-6 w-6" />}
+          title="No riders fit all of that"
+          body="Try widening your free time, a neighbouring area, or a different riding style."
+          action={
+            <Button variant="secondary" onClick={onBack}>
+              <PencilLine className="h-4 w-4" /> Edit preferences
+            </Button>
+          }
+        />
+      )}
+
       <div className="grid gap-4 md:grid-cols-3">
         {results.map((m) => {
           const r = findRider(m.riderId);
@@ -439,7 +471,7 @@ function Results({
           const bike = riderBike(r);
           const selected = draftFor === r.id;
           return (
-            <Card key={r.id} className={`flex flex-col p-4 ${selected ? "ring-2 ring-accent" : ""}`}>
+            <Card key={r.id} className={`flex animate-rise-in flex-col p-4 transition-shadow ${selected ? "ring-2 ring-accent" : ""}`}>
               <div className="flex items-start gap-3">
                 <Avatar name={r.name} seed={r.id} size={44} />
                 <div className="min-w-0">
@@ -452,7 +484,7 @@ function Results({
                   </div>
                 </div>
               </div>
-              <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2.5 text-sm">
+              <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2.5 text-sm text-ink">
                 <span className="font-semibold">Why you match: </span>
                 {m.reason}
               </p>
@@ -471,13 +503,10 @@ function Results({
                 </div>
               </dl>
               <div className="mt-auto flex gap-2 pt-4">
-                <Link
-                  href={`/riders/${r.id}`}
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-line-strong text-sm font-semibold hover:bg-surface-2"
-                >
+                <Link href={`/riders/${r.id}`} className={buttonClass("secondary", "sm", "flex-1")}>
                   <UserRound className="h-4 w-4" /> Profile
                 </Link>
-                <Button size="sm" className="h-10 flex-1" onClick={() => draft(r.id)} loading={drafting === r.id}>
+                <Button size="sm" className="flex-1" onClick={() => draft(r.id)} loading={drafting === r.id}>
                   {drafting === r.id ? "Drafting…" : "Draft intro"}
                 </Button>
               </div>
@@ -490,8 +519,8 @@ function Results({
 
       {draftRider && (
         <div ref={introRef} className="scroll-mt-4">
-          <Card className="p-5">
-            <h2 className="font-display text-2xl font-bold uppercase">Your intro to {draftRider.name}</h2>
+          <Card className="animate-rise-in p-5">
+            <h2 className="font-display text-2xl font-bold uppercase leading-tight tracking-wide">Your intro to {draftRider.name}</h2>
             <p className="mt-1 text-sm text-muted">Edit it however you like. Nothing is sent until you choose to.</p>
             <label htmlFor="intro" className="sr-only">
               Introduction message
@@ -508,10 +537,7 @@ function Results({
               <Button onClick={copy} disabled={!intro.trim()}>
                 <Copy className="h-4 w-4" /> Copy
               </Button>
-              <Link
-                href={`/chat/dm-${draftRider.id}?draft=${encodeURIComponent(intro.slice(0, 1000))}`}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold hover:bg-surface-2"
-              >
+              <Link href={`/chat/dm-${draftRider.id}?draft=${encodeURIComponent(intro.slice(0, 1000))}`} className={buttonClass("secondary", "md")}>
                 <MessageCircle className="h-4 w-4" /> Open in Chat
               </Link>
               <Button variant="ghost" onClick={() => draft(draftRider.id)} loading={drafting === draftRider.id}>

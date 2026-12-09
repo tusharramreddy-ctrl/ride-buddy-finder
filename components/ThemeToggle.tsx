@@ -13,7 +13,7 @@ const OPTIONS: { id: ThemePref; label: string; icon: typeof Sun }[] = [
 export function ThemeToggle() {
   const pref = useThemePref();
   return (
-    <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-full bg-surface-2 p-1">
+    <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1">
       {OPTIONS.map(({ id, label, icon: Icon }) => {
         const on = pref === id;
         return (
@@ -23,7 +23,7 @@ export function ThemeToggle() {
             role="radio"
             aria-checked={on}
             onClick={() => setThemePref(id)}
-            className={`flex h-8 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors ${on ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+            className={`press flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold ${on ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
           >
             <Icon aria-hidden className="h-3.5 w-3.5" />
             {label}
@@ -47,7 +47,7 @@ export function ThemeButton({ className = "" }: { className?: string }) {
       onClick={() => setThemePref(next.id)}
       aria-label={`Theme: ${current.label}. Switch to ${next.label}`}
       title={`Theme: ${current.label}`}
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink ${className}`}
+      className={`press inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink ${className}`}
     >
       <Icon aria-hidden className="h-5 w-5" />
     </button>

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { MessageCircle, Search, SquarePen, Users } from "lucide-react";
+import { MessageCircle, Search, SearchX, SquarePen, Users } from "lucide-react";
 import { GROUPS, type Group } from "@/lib/demo";
 import { ME } from "@/lib/model";
 import { isCloud } from "@/lib/people";
 import { useStore } from "@/lib/store";
-import { Avatar, Button, Chip, DemoBadge, EmptyState, IconButton, Tabs, inputClass, timeAgo } from "../ui";
+import { Avatar, Button, buttonClass, Chip, DemoBadge, EmptyState, IconButton, Tabs, inputClass, timeAgo } from "../ui";
 import { NewMessageDialog } from "./NewMessageDialog";
 import { dmHref, groupHref, groupMemberCount, groupMessages, matches, memberLabel, partnerFor } from "./chat-utils";
 
@@ -58,7 +58,7 @@ export function ChatList({ selectedId }: { selectedId: string | null }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search chats and groups"
             aria-label="Search chats and groups"
-            className={`${inputClass} rounded-full py-2 pl-9 text-sm`}
+            className={`${inputClass} h-10 rounded-full! py-0! pl-9! sm:text-sm!`}
           />
         </div>
         <div className="mt-2">
@@ -79,7 +79,7 @@ export function ChatList({ selectedId }: { selectedId: string | null }) {
           conversations.length === 0 ? (
             <div className="p-4">
               <EmptyState
-                icon={<MessageCircle className="h-8 w-8" />}
+                icon={<MessageCircle className="h-6 w-6" />}
                 title="No conversations yet"
                 body={isCloud(state) ? "Start one from a rider's profile or from Find riding buddies. Demo riders can't reply; real riders can." : "Start one from a rider's profile or from Find riding buddies. Messages are saved on this device only, and demo riders can't reply."}
                 action={
@@ -87,10 +87,7 @@ export function ChatList({ selectedId }: { selectedId: string | null }) {
                     <Button onClick={() => setPicking(true)}>
                       <SquarePen aria-hidden className="h-4 w-4" /> New message
                     </Button>
-                    <Link
-                      href="/find"
-                      className="inline-flex h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface-2"
-                    >
+                    <Link href="/find" className={buttonClass("secondary", "md")}>
                       Find riding buddies
                     </Link>
                   </div>
@@ -110,7 +107,7 @@ export function ChatList({ selectedId }: { selectedId: string | null }) {
                     <Link
                       href={dmHref(rider.id)}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 border-b border-line px-4 py-3 transition-colors ${active ? "bg-accent-soft" : "hover:bg-surface-2"}`}
+                      className={`flex min-h-16 items-center gap-3 border-b border-line px-4 py-3 transition-colors hover:bg-surface-2 ${active ? "bg-surface-3" : ""}`}
                     >
                       <Avatar name={rider.name} src={rider.avatar} seed={rider.id} size={44} />
                       <span className="min-w-0 flex-1">
@@ -119,7 +116,7 @@ export function ChatList({ selectedId }: { selectedId: string | null }) {
                           {rider.demo && <DemoBadge />}
                           <span className="ml-auto shrink-0 text-xs text-muted">{timeAgo(convo.updatedAt)}</span>
                         </span>
-                        <span className="mt-0.5 block truncate text-sm text-muted">
+                        <span className={`mt-0.5 block truncate text-sm ${active ? "text-ink-2" : "text-muted"}`}>
                           {last ? `${last.from === ME ? "You: " : ""}${last.text}` : "No messages yet"}
                         </span>
                       </span>
@@ -139,7 +136,7 @@ export function ChatList({ selectedId }: { selectedId: string | null }) {
         )}
       </div>
 
-      <p className="border-t border-line px-4 py-2 text-[11px] leading-snug text-muted">
+      <p className="border-t border-line py-2 pl-4 pr-20 text-xs leading-snug text-muted lg:pr-4">
         {isCloud(state)
           ? "Chats are saved to your account. Riders marked Demo are fictional and can't reply."
           : "Prototype: chats are saved on this device only. Other riders are demo profiles and can't reply."}
@@ -152,9 +149,9 @@ export function ChatList({ selectedId }: { selectedId: string | null }) {
 
 function NoResults({ query }: { query: string }) {
   return (
-    <p role="status" className="px-4 py-8 text-center text-sm text-muted">
-      Nothing matches &ldquo;{query.trim()}&rdquo;.
-    </p>
+    <div role="status" className="p-4">
+      <EmptyState icon={<SearchX className="h-6 w-6" />} title={`Nothing matches “${query.trim()}”.`} />
+    </div>
   );
 }
 
@@ -171,9 +168,9 @@ function GroupSection({
 }) {
   return (
     <section aria-label={title}>
-      <h2 className="mb-2 font-display text-sm font-bold uppercase tracking-wider text-muted">{title}</h2>
+      <h2 className="mb-2 text-xs font-semibold text-muted">{title}</h2>
       {rows.length === 0 ? (
-        <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-muted">{empty}</p>
+        <p className="rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-sm text-muted">{empty}</p>
       ) : (
         <ul className="space-y-2">
           {rows.map(({ group, joined }) => (
@@ -197,7 +194,7 @@ function GroupCard({ group, joined, active }: { group: Group; joined: boolean; a
       className={`block rounded-2xl border p-3.5 transition-colors ${active ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-line-strong hover:bg-surface-2"}`}
     >
       <span className="flex items-start gap-3">
-        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-on-ink-accent">
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-inverse text-inverse-accent">
           <Users className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">

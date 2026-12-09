@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Send } from "lucide-react";
+import { FieldError } from "../ui";
 import { MAX_MESSAGE } from "./chat-utils";
 
 // Message box: Enter sends, Shift+Enter adds a new line. Text is trimmed and
@@ -55,30 +56,30 @@ export function Composer({
           placeholder={placeholder}
           aria-invalid={tooLong || undefined}
           aria-describedby={errorId}
-          className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border border-line-strong bg-surface-2/60 px-4 py-2.5 text-[15px] text-ink placeholder:text-muted focus:border-accent-ink focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/40"
+          className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border border-field/60 bg-surface px-4 py-2.5 text-md text-ink transition-colors placeholder:text-muted hover:border-field focus:border-accent-ink focus:outline-none focus:ring-3 focus:ring-accent/30"
         />
         <button
           type="submit"
           disabled={!canSend}
           aria-label="Send message"
           title="Send (Enter)"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent shadow-sm transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45"
+          className="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent shadow-sm hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Send aria-hidden className="h-5 w-5" />
         </button>
       </div>
       <div id={errorId} aria-live="polite" className="px-1">
         {tooLong ? (
-          <p className="mt-1.5 text-sm text-danger">
+          <FieldError>
             Messages can be up to {MAX_MESSAGE} characters. This one is {trimmed.length}.
-          </p>
+          </FieldError>
         ) : trimmed.length > MAX_MESSAGE - 150 ? (
-          <p className="mt-1.5 text-xs text-muted">
+          <p className="nums mt-1.5 text-xs text-muted">
             {MAX_MESSAGE - trimmed.length} characters left
           </p>
         ) : null}
       </div>
-      <p className="mt-1 hidden px-1 text-[11px] text-muted sm:block">Enter to send · Shift+Enter for a new line</p>
+      <p className="mt-1 hidden px-1 text-xs text-muted sm:block">Enter to send · Shift+Enter for a new line</p>
     </form>
   );
 }
