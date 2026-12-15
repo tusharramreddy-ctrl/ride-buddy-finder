@@ -63,6 +63,27 @@ Then open http://localhost:3000. Without a key, the app still works: matching fa
 | `NEXT_PUBLIC_MAP_STYLE_URL` | Any MapLibre style URL (default: OpenFreeMap dark, no key needed) |
 | `NEXT_PUBLIC_MAPLIBRE_WORKER_URL` | Where to load MapLibre's worker from (default: copied into `public/` before dev and build) |
 
+### Talk to Ride Buddy (voice, optional)
+
+The **Talk** tab in Ask Ride Buddy is a voice call in the browser with an agent on [Bolna](https://bolna.ai). Bolna turns speech to text, runs the conversation and speaks the replies. When the agent needs facts, it calls three routes in this app, which reuse the app's own code:
+
+| Agent tool | Route | Reuses |
+|---|---|---|
+| `search_rider_knowledge` | `app/api/voice/tools/knowledge` | The Pinecone search behind Ask Ride Buddy (`lib/pinecone.ts`) |
+| `find_riding_buddies` | `app/api/voice/tools/buddies` | The Find page's filters and ranking (`lib/filters.ts`, `lib/matching.ts`) |
+| `plan_a_ride` | `app/api/voice/tools/plan` | Ride planning rules and safety notes (`lib/plan.ts`) |
+
+`app/api/voice/session` starts each call with the secret Bolna key, so the key never reaches the browser. It also passes the rider's level, area, free times and bike to the agent.
+
+To set it up:
+
+1. Put `BOLNA_API_KEY` and a made-up `BOLNA_TOOL_SECRET` in `.env.local` (see `.env.example`).
+2. Create the agent. The tools must point at an address Bolna can reach, such as the live site or a tunnel to `npm run dev`:
+   ```bash
+   npm run voice:agent -- --url https://ride-buddy-finder.vercel.app
+   ```
+3. Put the printed `BOLNA_AGENT_ID` in `.env.local` (and in Vercel's settings). Running the same command again updates the agent.
+
 ## Tests
 
 ```bash
